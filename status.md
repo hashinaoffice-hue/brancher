@@ -10,7 +10,7 @@
 | 정체 | **가지를 뻗는 사람** ('1인 개발 브랜드'는 설명이 필요할 때만) |
 | 태도 | **편리하고 즐거운 서비스를 만듭니다.** |
 | 브랜드 문장 | **Branch out. Build ventures.** — 새로운 가지를 뻗고, 사업으로 키운다. |
-| 슬로건 | **Every branch is a venture.** (웹 이름 장면에서만) |
+| 슬로건 | **Every branch is a venture.** (웹 의미 장면에서만) |
 | 원칙 | Branch out · **Ship with care** · Merge what works |
 | 톤 | 정성스럽게, 그러나 단정하게. 짧고 사실로 |
 | 비유 | 고객에게는 **정원**(나뭇가지), 만드는 사람에게는 **Git**(브랜치) |
@@ -42,7 +42,7 @@
 - **콘셉트:** 로고 안을 걷는 홈페이지 — [`channels/web-concept-v4.md`](channels/web-concept-v4.md)
 - **시안 v4.19 (B안 확정, 2026.11.28):** https://claude.ai/artifact/8u6WQKJ7sbiqVVtanqALk2 — 비공개. 공유하려면 발행 페이지의 Share 메뉴에서
 - **기록:** A안(v4.12) https://claude.ai/artifact/FBwWKj9Jxavz52zkwMe2t5 — '링크가 있는 누구나 볼 수 있음' 상태 · 원본 `channels/web/prototype-a/`
-- **장면:** 서명 → 이름 → 줄기 → 가지 → 마침표 → 정원 → 문의 → 물러남 (약 13화면)
+- **장면:** 서명 → 의미 → 줄기 → 가지 → 마침표 → 정원 → 문의 → 물러남 (약 13화면)
 - **카피 확정본:** [`channels/web-copy.md`](channels/web-copy.md)
 - **원본:** [`channels/web/prototype/src.html`](channels/web/prototype/README.md) · 다시 뽑기 `python3 tools/build-web-prototype.py`
 - **관리자 모드:** 시안 안에 있음(예시 데이터). 디자인은 v3 그대로 — 다시 만들 차례
