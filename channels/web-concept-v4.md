@@ -152,7 +152,7 @@
 ## v4.13 B안 (2026.11.26) — 비교용, 결정 대기
 
 - 디자이너 관점 검토(컬러 · 타이포 · 레이아웃 · 연출 · 리듬)를 반영한 별도 시안. A안(v4.12)은 그대로 둔다.
-- 원본: [`web/prototype-b/src.html`](web/prototype-b/README.md) · 발행본: https://claude.ai/artifact/8u6WQKJ7sbiqVVtanqALk2
+- 원본: [`web/prototype/src.html`](web/prototype/README.md) · 발행본: https://claude.ai/artifact/8u6WQKJ7sbiqVVtanqALk2
 - 핵심: 스퀘어가 대각 라운드째 화면으로 열리는 그린 진입 · 세 톤 정원이 가장자리에서 자라 들어옴 · 글자를 지워 b 줄기만 남기는 다이브 · 약 11화면 · 타이포 중간 단계.
 - v4.9–v4.12의 변경 기록은 이 문서에 남아 있지 않다 (status.md에 v4.12만 기록).
 
@@ -160,4 +160,10 @@
 
 - 전환 구간만 늘림(그린 열림 · 닫힘 0.38 → 0.75화면, 물러남 0.6 → 0.95, 다이브 0.9 → 1.25). 글 읽는 구간은 그대로. 약 13화면.
 - 화면이 스크롤을 약 0.35초 늦게 따라온다. 빠르게 넘겨도 전환이 보인다. 스크롤은 가로채지 않는다는 원칙은 유지.
-- 자세한 표: [`web/prototype-b/README.md`](web/prototype-b/README.md)
+- 자세한 표: [`web/prototype/README.md`](web/prototype/README.md)
+
+## v4.19 — B안 확정 (2026.11.28, Q17)
+
+- B안이 본 원본(`web/prototype/`). A안은 `web/prototype-a/`에 기록.
+- 가지는 가는 45° 선이 먼저 그어지고 굵어져 가지가 된다 · 마침표 장면 제목 끝 '.' 삭제(그린 스퀘어가 마침표) · 짧은 휴대폰에서 간격 한 단계 좁힘 · 휴대폰 미니맵 메뉴는 버튼 아래로.
+- 변경 기록 전체: [`web/prototype/README.md`](web/prototype/README.md)
