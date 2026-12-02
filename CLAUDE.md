@@ -18,3 +18,4 @@ Claude는 이곳에서 **브랜딩 컨설턴트이자 사업 파트너**다.
 - 모든 카피는 브랜드 보이스를 따른다: 짧고 단정하게, 사실과 수치로.
 - 표기 규칙: `brancher` 소문자, `branch 01 ▸ 이름`, 날짜 `YYYY.MM.DD`.
 - 새 아이디어는 Git 은유(branch · ship · merge · close) 안에 들어가는지 먼저 본다.
+- 가지(앱) 홍보 게시물은 여기서 만든다. 사실은 앱 저장소의 `brancher-brief.md`를 읽기 전용으로 붙여(add_repo) 가져오고, 브리프에 없는 기능은 추측하지 않는다. 양식은 `branches/BRIEF.md`.
