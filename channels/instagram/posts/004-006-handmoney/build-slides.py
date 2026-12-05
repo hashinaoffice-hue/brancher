@@ -72,6 +72,11 @@ body { background: #888; font-family: Pretendard, sans-serif; color: var(--ink);
 .form .f:last-child { border-bottom: 0; }
 .form .k { font-weight: 600; font-size: 44px; letter-spacing: -0.01em; }
 .form .v { font-weight: 600; font-size: 34px; color: var(--point); }
+.quote { position: absolute; left: 120px; right: 120px; top: 600px; padding: 64px 64px 72px; background: var(--sub-bg); border-radius: 56px 0 56px 0; }
+.quote .q-label { font-weight: 600; font-size: 30px; color: var(--point); }
+.quote .q-text { margin-top: 32px; font-weight: 600; font-size: 52px; line-height: 1.45; letter-spacing: -0.02em; }
+.quote .q-note { margin-top: 40px; font-weight: 400; font-size: 30px; color: var(--ink-2); }
+.rows.sm b { font-size: 46px; }
 .sign { position: absolute; left: 0; right: 0; bottom: 96px; display: flex; justify-content: center; }
 '''
 
@@ -102,20 +107,25 @@ S.append(screen("p005-3","매달 나가는 돈은<br>한 번만 적습니다.","
 S.append(screen("p005-4","바탕화면에서<br>바로 적습니다.","앱을 열지 않아도, 홈 화면 위젯의 '+ 기록'으로.","widget-from-store.png", left=160, top=560, width=760, height=701))
 S.append(get("p005-5"))
 
-# 006 · 계좌번호 없이 — 표지 후킹: 통념 뒤집기 (연결 없음 = 가볍게 시작 + 안심)
-S.append('\n<!-- 006 · 계좌번호 없이 -->')
-form=''.join(f'<div class="f"><span class="k">{k}</span><span class="v">필요 없음</span></div>' for k in ("계좌번호","카드번호","실명","은행 · 카드 연결"))
-S.append(cover("p006-1","","계좌번호 없이<br>시작하는 가계부.","은행·카드를 연결하지 않으니, 민감한 금융 정보는 받지 않습니다.",
-  f'<div class="hero form" style="top:660px">{form}</div>'))
-S.append(rows("p006-2","적은 기록은<br>이렇게 지킵니다.",[("암호화","이메일 · 닉네임"),("이메일 인증","처음 보는 기기에서"),("서버 저장","휴대폰을 바꿔도 그대로"),("백업 파일","설정에서 받기")]))
-duo=(frame("01-record-light.png", left=120, width=400, height=830) + frame("01-record-dark.png", left=560, width=400, height=830))
+# 006 · 자산관리의 힘 — 표지 후킹: 진행률 숫자 (달성한 것 + 다음 목표)
+# 초안: 저축 · 랭킹 화면은 스토어 합성(10월)에서 잘라 씀 → 11월 원본이 오면 교체
+S.append('\n<!-- 006 · 자산관리의 힘 -->')
+hl6=('<div class="hl" style="left:10px;top:6px;width:854px;height:96px"></div>'
+     '<div class="hl" style="left:10px;top:398px;width:854px;height:96px"></div>')
+S.append(cover("p006-1","셀프자산관리 · 핸드머니","비상금은 달성.<br>1억까지 15%.","모은 돈으로, 다음 목표까지 얼마 남았는지 보여 줍니다.",
+  f'<div class="hero" style="top:640px"><img src="screens/draft-hero-006-oct.png">{hl6}</div>'))
+S.append(screen("p006-2","흩어진 돈을<br>한눈에.","적금 · 주식 · 청약 · 현금, 6개월 흐름까지.","draft-savings-oct.png"))
+S.append(screen("p006-3","에어팟부터<br>내 집 마련까지.","모은 돈으로 10개 목표를 하나씩 달성합니다.","draft-ranking-oct.png"))
 S.append(f'''
-<section class="slide" id="p006-3">
+<section class="slide" id="p006-4">
   {LABEL}
-  {head("화면도<br>내 취향대로.","라이트와 다크, 설정에서 고릅니다.")}
-  {duo}
+  {head("하루 하나,<br>절약 습관.","매일 바뀌는 오늘의 절약팁. 금융상품 권유 없이, 습관만.")}
+  <div class="quote"><div class="q-label">오늘의 절약팁</div>
+    <div class="q-text">“월급날 저축부터 자동이체해 두면,<br>남는 돈으로 생활하는<br>습관이 생겨요.”</div>
+    <div class="q-note">27가지 중 하나 · 앱 메뉴에서</div></div>
 </section>''')
-S.append(get("p006-4"))
+S.append(rows("p006-5","민감한 정보는<br>받지 않습니다.",[("계좌번호 · 카드번호 · 실명","받지 않음"),("은행 · 카드 연결","없음"),("이메일 · 닉네임","암호화 저장"),("새 기기 로그인","이메일 인증")]).replace('class="rows"','class="rows sm"'))
+S.append(get("p006-6"))
 
 html=('<!doctype html>\n<html lang="ko"><head><meta charset="utf-8">\n<title>brancher — posts 004–006 · 핸드머니</title>\n<style>'
       + CSS + '</style></head><body>\n' + '\n'.join(S) + '\n</body></html>\n')
