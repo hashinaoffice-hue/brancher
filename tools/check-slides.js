@@ -6,11 +6,13 @@
 //  2. 화면 잘림  — 화면 틀(.phone · .hero) 안쪽 네 변을 따라 6px 안쪽 띠의 픽셀을 읽어,
 //                  글자나 선이 틀에 걸려 잘렸는지 (띠가 한 색이어야 깨끗하게 자른 것)
 //  3. 강조 테두리 — .hl 이 틀 안에 8px 이상 떨어져 있는가 (틀에 걸려 잘리지 않게)
-//  4. 간격 표    — 라벨 → 제목 → 블록 → 아래 끝 간격을 출력 (장끼리 비교용)
+//  4. 안쪽 여백  — 틀 테두리에서 처음 보이는 것까지 네 변 거리 (20px 이상, 차이 6px 이하)
+//  5. 간격 표    — 라벨 → 제목 → 블록 → 아래 끝 간격을 출력 (장끼리 비교용)
 // 문제가 있으면 종료 코드 1.
 const { chromium } = require('playwright');
 const path = require('path');
 
+const PAD_MIN = 20, PAD_SPREAD = 6;
 const SAFE = 96, W = 1080, H = 1350, HL_INSET = 8, EDGE_INSET = 3, EDGE_SKIP = 64;
 
 (async () => {
@@ -21,7 +23,7 @@ const SAFE = 96, W = 1080, H = 1350, HL_INSET = 8, EDGE_INSET = 3, EDGE_SKIP = 6
   await page.evaluate(() => document.fonts.ready);
   const ids = await page.$$eval('section.slide', els => els.map(e => e.id));
   let problems = 0;
-  const rows = [];
+  const rows = [], padRows = [];
 
   for (const id of ids) {
     const geo = await page.evaluate((id) => {
@@ -77,8 +79,9 @@ const SAFE = 96, W = 1080, H = 1350, HL_INSET = 8, EDGE_INSET = 3, EDGE_SKIP = 6
         const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
         const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
         const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-        const lum = (x, y) => { const d = g.getImageData(x, y, 1, 1).data; return 0.299 * d[0] + 0.587 * d[1] + 0.114 * d[2]; };
-        const out = [];
+        const D = g.getImageData(0, 0, c.width, c.height).data;
+        const lum = (x, y) => { const i = (y * c.width + x) * 4; return 0.299 * D[i] + 0.587 * D[i + 1] + 0.114 * D[i + 2]; };
+        const out = [], pads = [];
         for (const f of frames) {
           const x0 = Math.round(f.x), y0 = Math.round(f.y), x1 = Math.min(Math.round(f.r), img.width), y1 = Math.min(Math.round(f.b), img.height);
           const sides = {
@@ -100,6 +103,27 @@ const SAFE = 96, W = 1080, H = 1350, HL_INSET = 8, EDGE_INSET = 3, EDGE_SKIP = 6
             }
             if (runs) out.push(`${side} 변에 ${runs}곳 걸림 (${(off / raw.length * 100).toFixed(1)}%)`);
           }
+          // 안쪽 여백: 틀 테두리 안쪽에서 시작해, 처음으로 무언가(글자 · 선 · 다른 색 면)가 나오는 데까지의 거리
+          const B = 3, pad = {};
+          const line = (side, d) => {
+            const pts = [];
+            if (side === '위' || side === '아래') {
+              const y = side === '위' ? y0 + B + d : y1 - B - 1 - d;
+              for (let x = x0 + EDGE_SKIP; x < x1 - EDGE_SKIP; x++) pts.push(lum(x, y));
+            } else {
+              const x = side === '왼쪽' ? x0 + B + d : x1 - B - 1 - d;
+              for (let y = y0 + EDGE_SKIP; y < y1 - EDGE_SKIP; y++) pts.push(lum(x, y));
+            }
+            return pts;
+          };
+          for (const side of ['왼쪽', '위', '오른쪽', '아래']) {
+            const base = line(side, 1).sort((a, b) => a - b);
+            const med = base[base.length >> 1];
+            let d = 1;
+            while (d < 160 && line(side, d).every(l => Math.abs(l - med) <= 4)) d++;
+            pad[side] = d;
+          }
+          pads.push(pad);
           // 둥근 모서리(왼쪽 위 · 오른쪽 아래, 반지름 56): 테두리 안쪽 호를 따라 읽는다
           const R = 56, r = R - 3 - EDGE_INSET - 1;
           for (const [name, cx, cy, a0] of [['왼쪽 위', x0 + R, y0 + R, Math.PI], ['오른쪽 아래', x1 - R, y1 - R, 0]]) {
@@ -113,9 +137,15 @@ const SAFE = 96, W = 1080, H = 1350, HL_INSET = 8, EDGE_INSET = 3, EDGE_SKIP = 6
             if (raw.some(l => Math.abs(l - med) > 18)) out.push(`${name} 둥근 모서리에 내용이 걸림`);
           }
         }
-        return out;
+        return { out, pads };
       }, { b64, frames: geo.frames, EDGE_INSET, EDGE_SKIP });
-      for (const c of cuts) issues.push('화면 잘림: ' + c);
+      for (const c of cuts.out) issues.push('화면 잘림: ' + c);
+      for (const p of cuts.pads) {
+        const v = Object.values(p), lo = Math.min(...v), hi = Math.max(...v);
+        padRows.push(`${id}  안쪽 여백  왼 ${p['왼쪽']} · 위 ${p['위']} · 오른 ${p['오른쪽']} · 아래 ${p['아래']}`);
+        if (lo < PAD_MIN) issues.push(`안쪽 여백이 좁음 (${Object.entries(p).filter(([, n]) => n < PAD_MIN).map(([k, n]) => k + ' ' + n).join(', ')}px — ${PAD_MIN}px 이상)`);
+        if (hi - lo > PAD_SPREAD) issues.push(`안쪽 여백이 들쭉날쭉 (${lo}–${hi}px, 차이 ${PAD_SPREAD}px 이하)`);
+      }
     }
     // 4. 간격 표
     const bottom = a => a.length ? Math.max(...a.map(r => r.b)) : null;
@@ -130,6 +160,7 @@ const SAFE = 96, W = 1080, H = 1350, HL_INSET = 8, EDGE_INSET = 3, EDGE_SKIP = 6
   }
   console.log('\n장       라벨→제목  제목→블록  블록(위–아래)  아래여백  검수');
   for (const r of rows) console.log(r[0].padEnd(9) + r[1].padStart(9) + r[2].padStart(11) + r[3].padStart(15) + r[4].padStart(10) + '   ' + r[5]);
+  console.log('\n' + padRows.join('\n'));
   console.log(problems ? `\n문제 ${problems}건` : '\n문제 없음');
   await browser.close();
   process.exit(problems ? 1 : 0);
