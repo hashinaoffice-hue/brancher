@@ -71,7 +71,7 @@ brancher.lab@gmail.com
 
 첫 줄(001–003)은 브랜처 소개로 끝냈다. 둘째 줄부터 기둥에 따라 채운다. 작업물 소개는 각 가지가 공개될 때 별도 게시물로 다룬다.
 
-- **둘째 줄(004–006) = `branch 01 ▸ 핸드머니`** — 게시물 3개를 며칠 간격으로 (출시 → 하루 → 안심). 기획: [`instagram/posts/004-006-handmoney/`](instagram/posts/004-006-handmoney/README.md)
+- **둘째 줄(004–006) = `branch 01 ▸ 핸드머니`** — 게시물 3개를 며칠 간격으로 (출시 → 직접 적는 가계부 → 연결하지 않는 가계부). 기획: [`instagram/posts/004-006-handmoney/`](instagram/posts/004-006-handmoney/README.md)
 
 ## 포맷
 

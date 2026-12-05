@@ -83,13 +83,14 @@ S.append(screen("p004-3","쓴 돈은<br>그날 달력에.","날짜를 누르면 
 S.append(screen("p004-4","월말에는<br>점 하나로.","초록은 계획대로, 빨강은 어긋난 곳.","04-review-light.png"))
 S.append(get("p004-5"))
 
-# 005 · 하루 — 표지는 그리드 가운데: 화면 한 대
-S.append('\n<!-- 005 · 하루 -->')
-S.append(screen("p005-1","카테고리를 고르고,<br>금액만.","기록은 한 창에서 끝납니다.","02-record-entry-light.png", y=257))
-hl='<div class="hl" style="left:26px;top:245px;width:372px;height:54px"></div>'
-S.append(screen("p005-2","적기 전에,<br>남은 예산이 먼저.","기록할 때, 그 항목의 이번 달 남은 예산이 보입니다.","02-record-entry-light.png", left=140, width=800, y=533, extra=hl))
-S.append(screen("p005-3","월세와 구독은<br>알아서 적힙니다.","매월 반복 · 결제일 자동 기록.","05-subs-light.png"))
-S.append(screen("p005-4","앱을 열지 않아도,<br>이번 달.","홈 화면 달력 위젯. '+ 기록'으로 바로 적습니다.","widget-from-store.png", left=160, top=560, width=760, height=701))
+# 005 · 직접 적는 가계부 — 표지는 그리드 가운데: 화면 한 대
+S.append('\n<!-- 005 · 직접 적는 가계부 -->')
+S.append(screen("p005-1","쓴 돈은,<br>직접 적습니다.","직접 적으면, 쓴 돈을 한 번 더 보게 됩니다.","02-record-entry-light.png", y=257))
+hl_items='<div class="hl" style="left:27px;top:85px;width:570px;height:155px"></div>'
+S.append(screen("p005-2","항목은<br>내가 정합니다.","이번 달 계획에 적은 항목이 그대로 기록 칸이 됩니다.","02-record-entry-light.png", left=140, width=800, y=533, extra=hl_items))
+hl_budget='<div class="hl" style="left:26px;top:245px;width:372px;height:54px"></div>'
+S.append(screen("p005-3","적는 건 나,<br>계산은 앱이.","적을 때마다 그 항목의 남은 예산을 알려 줍니다.","02-record-entry-light.png", left=140, width=800, y=533, extra=hl_budget))
+S.append(screen("p005-4","앱을 열지 않고,<br>바탕화면에서 바로 적습니다.","홈 화면 위젯에 이번 달 달력과 '+ 기록' 버튼이 있습니다.","widget-from-store.png", left=160, top=560, width=760, height=701))
 S.append(get("p005-5"))
 
 # 006 · 안심
@@ -99,17 +100,17 @@ S.append(f'''
   {LABEL}
   <div class="center">
     <div class="tag">핸드머니</div>
-    <div class="big" style="margin-top:40px">연동 없이,<br>내가 정한<br>예산대로.</div>
-    <div class="lead" style="margin-top:56px">은행·카드 연동이 없는 가계부입니다.</div>
+    <div class="big" style="margin-top:40px">은행도, 카드도<br>연결하지 않습니다.</div>
+    <div class="lead" style="margin-top:56px">기록은 내가 직접 적으니까요.</div>
   </div>
 </section>''')
-S.append(rows("p006-2","이런 정보는<br>받지 않습니다.",[("계좌번호",""),("카드번호",""),("실명",""),("은행·카드 연동","없음")]))
-S.append(rows("p006-3","기록은<br>이렇게 지킵니다.",[("암호화","이메일 · 닉네임"),("이메일 인증","처음 보는 기기에서"),("서버 저장","휴대폰을 바꿔도 그대로"),("백업 파일","설정에서 받기")]))
+S.append(rows("p006-2","그래서 이런 정보는<br>받지 않습니다.",[("계좌번호",""),("카드번호",""),("실명","")]))
+S.append(rows("p006-3","적은 기록은<br>이렇게 지킵니다.",[("암호화","이메일 · 닉네임"),("이메일 인증","처음 보는 기기에서"),("서버 저장","휴대폰을 바꿔도 그대로"),("백업 파일","설정에서 받기")]))
 duo=(frame("01-record-light.png", left=120, width=400, height=830) + frame("01-record-dark.png", left=560, width=400, height=830))
 S.append(f'''
 <section class="slide" id="p006-4">
   {LABEL}
-  {head("밤에는<br>다크 모드로.","라이트와 다크, 설정에서 고릅니다.")}
+  {head("화면도<br>내 취향대로.","라이트와 다크, 설정에서 고릅니다.")}
   {duo}
 </section>''')
 S.append(get("p006-5"))
