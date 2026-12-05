@@ -62,58 +62,60 @@ body { background: #888; font-family: Pretendard, sans-serif; color: var(--ink);
 .rows b { font-weight: 700; font-size: 60px; letter-spacing: -0.02em; }
 .rows span { font-weight: 400; font-size: 34px; color: var(--ink-2); }
 .duo { position: absolute; left: 0; right: 0; top: 1310px; display: flex; justify-content: center; gap: 40px; font-weight: 600; font-size: 28px; color: var(--ink-2); }
+.cover .head { top: 150px; }
+.cover .head h1 { font-size: 92px; }
+.kicker { display: block; margin-bottom: 28px; font-weight: 600; font-size: 34px; letter-spacing: -0.01em; color: var(--point); }
+.hero { position: absolute; left: 100px; width: 880px; overflow: hidden; border: 3px solid var(--line); border-radius: 56px 0 56px 0; background: var(--sub-bg); }
+.hero img { display: block; width: 100%; }
+.form { padding: 40px 56px; background: var(--bg); }
+.form .f { display: flex; justify-content: space-between; align-items: center; padding: 30px 0; border-bottom: 2px solid var(--line); }
+.form .f:last-child { border-bottom: 0; }
+.form .k { font-weight: 600; font-size: 44px; letter-spacing: -0.01em; }
+.form .v { font-weight: 600; font-size: 34px; color: var(--point); }
 .sign { position: absolute; left: 0; right: 0; bottom: 96px; display: flex; justify-content: center; }
 '''
 
 S=[]
-# 004 · 출시
-S.append(f'''
-<!-- 004 · 출시 -->
-<section class="slide" id="p004-1">
-  {LABEL}
-  <div class="center">
-    <img class="icon" src="screens/app-icon-512.png" alt="">
-    <div class="name">핸드머니</div>
-    <div class="lead">계획하고, 기록하고, 검토하는 가계부.</div>
-    <div class="tag" style="margin-top:72px">Google Play 출시</div>
-  </div>
-</section>''')
+def cover(sid, kicker, title, sub, hero):
+    k = f'<span class="kicker">{kicker}</span>' if kicker else ''
+    return f'\n<section class="slide cover" id="{sid}">\n  {LABEL}\n  <div class="head">{k}<h1>{title}</h1><p>{sub}</p></div>\n  {hero}\n</section>'
+
+# 004 · 출시 — 표지 후킹: 스스로 묻게 한다 → 답은 4장(검토)
+S.append('\n<!-- 004 · 출시 -->')
+S.append(cover("p004-1","새로 나온 가계부 · 핸드머니","이번 달 계획,<br>몇 개 지켰나요?","핸드머니는 월말에 점 하나로 알려 줍니다.",
+  '<div class="hero" style="top:640px"><img src="screens/hero-004-review.png"></div>'))
 S.append(screen("p004-2","월급이 들어오면,<br>먼저 나눕니다.","저축과 소비로. 남는 돈까지.","03-plan-light.png"))
 S.append(screen("p004-3","쓴 돈은<br>그날 달력에.","날짜를 누르면 그날 기록이 보입니다.","01-record-light.png"))
 S.append(screen("p004-4","월말에는<br>점 하나로.","초록은 계획대로, 빨강은 어긋난 곳.","04-review-light.png"))
 S.append(get("p004-5"))
 
-# 005 · 직접 적는 가계부 — 표지는 그리드 가운데: 화면 한 대
-S.append('\n<!-- 005 · 직접 적는 가계부 -->')
-S.append(screen("p005-1","쓴 돈은,<br>직접 적습니다.","직접 적으면, 쓴 돈을 한 번 더 보게 됩니다.","02-record-entry-light.png", y=257))
+# 005 · 적는 순간 남은 예산 — 표지 후킹: 일상의 장면 하나
+S.append('\n<!-- 005 · 적는 순간 -->')
+hl_hero='<div class="hl" style="left:54px;top:36px;width:702px;height:76px"></div>'
+S.append(cover("p005-1","","이 점심,<br>먹어도 될까?","금액을 적는 순간, 이번 달 식비가 얼마 남는지 보입니다.",
+  f'<div class="hero" style="top:610px;left:150px;width:780px">'
+  f'<img src="screens/hero-005-entry.png">{hl_hero}</div>'))
 hl_items='<div class="hl" style="left:27px;top:85px;width:570px;height:155px"></div>'
-S.append(screen("p005-2","항목은<br>내가 정합니다.","이번 달 계획에 적은 항목이 그대로 기록 칸이 됩니다.","02-record-entry-light.png", left=140, width=800, y=533, extra=hl_items))
-hl_budget='<div class="hl" style="left:26px;top:245px;width:372px;height:54px"></div>'
-S.append(screen("p005-3","적는 건 나,<br>계산은 앱이.","적을 때마다 그 항목의 남은 예산을 알려 줍니다.","02-record-entry-light.png", left=140, width=800, y=533, extra=hl_budget))
-S.append(screen("p005-4","앱을 열지 않고,<br>바탕화면에서 바로 적습니다.","홈 화면 위젯에 이번 달 달력과 '+ 기록' 버튼이 있습니다.","widget-from-store.png", left=160, top=560, width=760, height=701))
+S.append(screen("p005-2","항목은<br>내 계획 그대로.","이번 달 계획에 적은 항목이 기록 칸이 됩니다. 고르기만 하면 됩니다.","02-record-entry-light.png", left=140, width=800, y=533, extra=hl_items))
+hl_repeat='<div class="hl" style="left:566px;top:66px;width:208px;height:66px"></div>'
+S.append(screen("p005-3","매달 나가는 돈은<br>한 번만 적습니다.","'매월 반복'을 켜 두면 다음 달부터 알아서 적힙니다.","02-record-entry-light.png", left=140, width=800, y=479, extra=hl_repeat))
+S.append(screen("p005-4","바탕화면에서<br>바로 적습니다.","앱을 열지 않아도, 홈 화면 위젯의 '+ 기록'으로.","widget-from-store.png", left=160, top=560, width=760, height=701))
 S.append(get("p005-5"))
 
-# 006 · 안심
-S.append(f'''
-<!-- 006 · 안심 -->
-<section class="slide" id="p006-1">
-  {LABEL}
-  <div class="center">
-    <div class="tag">핸드머니</div>
-    <div class="big" style="margin-top:40px">은행도, 카드도<br>연결하지 않습니다.</div>
-    <div class="lead" style="margin-top:56px">기록은 내가 직접 적으니까요.</div>
-  </div>
-</section>''')
-S.append(rows("p006-2","그래서 이런 정보는<br>받지 않습니다.",[("계좌번호",""),("카드번호",""),("실명","")]))
-S.append(rows("p006-3","적은 기록은<br>이렇게 지킵니다.",[("암호화","이메일 · 닉네임"),("이메일 인증","처음 보는 기기에서"),("서버 저장","휴대폰을 바꿔도 그대로"),("백업 파일","설정에서 받기")]))
+# 006 · 계좌번호 없이 — 표지 후킹: 통념 뒤집기 (연결 없음 = 가볍게 시작 + 안심)
+S.append('\n<!-- 006 · 계좌번호 없이 -->')
+form=''.join(f'<div class="f"><span class="k">{k}</span><span class="v">필요 없음</span></div>' for k in ("계좌번호","카드번호","실명","은행 · 카드 연결"))
+S.append(cover("p006-1","","계좌번호 없이<br>시작하는 가계부.","은행·카드를 연결하지 않으니, 민감한 금융 정보는 받지 않습니다.",
+  f'<div class="hero form" style="top:660px">{form}</div>'))
+S.append(rows("p006-2","적은 기록은<br>이렇게 지킵니다.",[("암호화","이메일 · 닉네임"),("이메일 인증","처음 보는 기기에서"),("서버 저장","휴대폰을 바꿔도 그대로"),("백업 파일","설정에서 받기")]))
 duo=(frame("01-record-light.png", left=120, width=400, height=830) + frame("01-record-dark.png", left=560, width=400, height=830))
 S.append(f'''
-<section class="slide" id="p006-4">
+<section class="slide" id="p006-3">
   {LABEL}
   {head("화면도<br>내 취향대로.","라이트와 다크, 설정에서 고릅니다.")}
   {duo}
 </section>''')
-S.append(get("p006-5"))
+S.append(get("p006-4"))
 
 html=('<!doctype html>\n<html lang="ko"><head><meta charset="utf-8">\n<title>brancher — posts 004–006 · 핸드머니</title>\n<style>'
       + CSS + '</style></head><body>\n' + '\n'.join(S) + '\n</body></html>\n')

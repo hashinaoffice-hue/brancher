@@ -32,18 +32,25 @@ body { background: #888; font-family: Pretendard, sans-serif; color: var(--ink);
 .rows b { font-weight: 700; font-size: 60px; letter-spacing: -0.02em; }
 .rows span { font-weight: 400; font-size: 34px; color: var(--ink-2); }
 .duo { position: absolute; left: 0; right: 0; top: 1310px; display: flex; justify-content: center; gap: 40px; font-weight: 600; font-size: 28px; color: var(--ink-2); }
+.cover .head { top: 150px; }
+.cover .head h1 { font-size: 92px; }
+.kicker { display: block; margin-bottom: 28px; font-weight: 600; font-size: 34px; letter-spacing: -0.01em; color: var(--point); }
+.hero { position: absolute; left: 100px; width: 880px; overflow: hidden; border: 3px solid var(--line); border-radius: 56px 0 56px 0; background: var(--sub-bg); }
+.hero img { display: block; width: 100%; }
+.form { padding: 40px 56px; background: var(--bg); }
+.form .f { display: flex; justify-content: space-between; align-items: center; padding: 30px 0; border-bottom: 2px solid var(--line); }
+.form .f:last-child { border-bottom: 0; }
+.form .k { font-weight: 600; font-size: 44px; letter-spacing: -0.01em; }
+.form .v { font-weight: 600; font-size: 34px; color: var(--point); }
 .sign { position: absolute; left: 0; right: 0; bottom: 96px; display: flex; justify-content: center; }
 </style></head><body>
 
 <!-- 004 · 출시 -->
-<section class="slide" id="p004-1">
+
+<section class="slide cover" id="p004-1">
   <div class="label">branch 01 ▸ 핸드머니</div>
-  <div class="center">
-    <img class="icon" src="screens/app-icon-512.png" alt="">
-    <div class="name">핸드머니</div>
-    <div class="lead">계획하고, 기록하고, 검토하는 가계부.</div>
-    <div class="tag" style="margin-top:72px">Google Play 출시</div>
-  </div>
+  <div class="head"><span class="kicker">새로 나온 가계부 · 핸드머니</span><h1>이번 달 계획,<br>몇 개 지켰나요?</h1><p>핸드머니는 월말에 점 하나로 알려 줍니다.</p></div>
+  <div class="hero" style="top:640px"><img src="screens/hero-004-review.png"></div>
 </section>
 
 <section class="slide" id="p004-2">
@@ -82,29 +89,29 @@ body { background: #888; font-family: Pretendard, sans-serif; color: var(--ink);
 <path fill="#4FB88A" d="M795.73,167.9v20.53c0,3.59-2.91,6.49-6.49,6.49h-20.53v-20.53c0-3.59,2.91-6.49,6.49-6.49h20.53Z"/></svg></div>
 </section>
 
-<!-- 005 · 직접 적는 가계부 -->
+<!-- 005 · 적는 순간 -->
 
-<section class="slide" id="p005-1">
+<section class="slide cover" id="p005-1">
   <div class="label">branch 01 ▸ 핸드머니</div>
-  <div class="head"><h1>쓴 돈은,<br>직접 적습니다.</h1><p>직접 적으면, 쓴 돈을 한 번 더 보게 됩니다.</p></div>
-  <div class="phone" style="left:220px;top:520px;width:640px;height:900px"><img src="screens/02-record-entry-light.png" style="margin-top:-257px"></div>
+  <div class="head"><h1>이 점심,<br>먹어도 될까?</h1><p>금액을 적는 순간, 이번 달 식비가 얼마 남는지 보입니다.</p></div>
+  <div class="hero" style="top:610px;left:150px;width:780px"><img src="screens/hero-005-entry.png"><div class="hl" style="left:54px;top:36px;width:702px;height:76px"></div></div>
 </section>
 
 <section class="slide" id="p005-2">
   <div class="label">branch 01 ▸ 핸드머니</div>
-  <div class="head"><h1>항목은<br>내가 정합니다.</h1><p>이번 달 계획에 적은 항목이 그대로 기록 칸이 됩니다.</p></div>
+  <div class="head"><h1>항목은<br>내 계획 그대로.</h1><p>이번 달 계획에 적은 항목이 기록 칸이 됩니다. 고르기만 하면 됩니다.</p></div>
   <div class="phone" style="left:140px;top:520px;width:800px;height:900px"><img src="screens/02-record-entry-light.png" style="margin-top:-533px"><div class="hl" style="left:27px;top:85px;width:570px;height:155px"></div></div>
 </section>
 
 <section class="slide" id="p005-3">
   <div class="label">branch 01 ▸ 핸드머니</div>
-  <div class="head"><h1>적는 건 나,<br>계산은 앱이.</h1><p>적을 때마다 그 항목의 남은 예산을 알려 줍니다.</p></div>
-  <div class="phone" style="left:140px;top:520px;width:800px;height:900px"><img src="screens/02-record-entry-light.png" style="margin-top:-533px"><div class="hl" style="left:26px;top:245px;width:372px;height:54px"></div></div>
+  <div class="head"><h1>매달 나가는 돈은<br>한 번만 적습니다.</h1><p>'매월 반복'을 켜 두면 다음 달부터 알아서 적힙니다.</p></div>
+  <div class="phone" style="left:140px;top:520px;width:800px;height:900px"><img src="screens/02-record-entry-light.png" style="margin-top:-479px"><div class="hl" style="left:566px;top:66px;width:208px;height:66px"></div></div>
 </section>
 
 <section class="slide" id="p005-4">
   <div class="label">branch 01 ▸ 핸드머니</div>
-  <div class="head"><h1>앱을 열지 않고,<br>바탕화면에서 바로 적습니다.</h1><p>홈 화면 위젯에 이번 달 달력과 '+ 기록' 버튼이 있습니다.</p></div>
+  <div class="head"><h1>바탕화면에서<br>바로 적습니다.</h1><p>앱을 열지 않아도, 홈 화면 위젯의 '+ 기록'으로.</p></div>
   <div class="phone" style="left:160px;top:560px;width:760px;height:701px"><img src="screens/widget-from-store.png" style="margin-top:-0px"></div>
 </section>
 
@@ -126,35 +133,27 @@ body { background: #888; font-family: Pretendard, sans-serif; color: var(--ink);
 <path fill="#4FB88A" d="M795.73,167.9v20.53c0,3.59-2.91,6.49-6.49,6.49h-20.53v-20.53c0-3.59,2.91-6.49,6.49-6.49h20.53Z"/></svg></div>
 </section>
 
-<!-- 006 · 안심 -->
-<section class="slide" id="p006-1">
+<!-- 006 · 계좌번호 없이 -->
+
+<section class="slide cover" id="p006-1">
   <div class="label">branch 01 ▸ 핸드머니</div>
-  <div class="center">
-    <div class="tag">핸드머니</div>
-    <div class="big" style="margin-top:40px">은행도, 카드도<br>연결하지 않습니다.</div>
-    <div class="lead" style="margin-top:56px">기록은 내가 직접 적으니까요.</div>
-  </div>
+  <div class="head"><h1>계좌번호 없이<br>시작하는 가계부.</h1><p>은행·카드를 연결하지 않으니, 민감한 금융 정보는 받지 않습니다.</p></div>
+  <div class="hero form" style="top:660px"><div class="f"><span class="k">계좌번호</span><span class="v">필요 없음</span></div><div class="f"><span class="k">카드번호</span><span class="v">필요 없음</span></div><div class="f"><span class="k">실명</span><span class="v">필요 없음</span></div><div class="f"><span class="k">은행 · 카드 연결</span><span class="v">필요 없음</span></div></div>
 </section>
 
 <section class="slide" id="p006-2">
-  <div class="label">branch 01 ▸ 핸드머니</div>
-  <div class="head"><h1>그래서 이런 정보는<br>받지 않습니다.</h1></div>
-  <ul class="rows"><li><b>계좌번호</b><span></span></li><li><b>카드번호</b><span></span></li><li><b>실명</b><span></span></li></ul>
-</section>
-
-<section class="slide" id="p006-3">
   <div class="label">branch 01 ▸ 핸드머니</div>
   <div class="head"><h1>적은 기록은<br>이렇게 지킵니다.</h1></div>
   <ul class="rows"><li><b>암호화</b><span>이메일 · 닉네임</span></li><li><b>이메일 인증</b><span>처음 보는 기기에서</span></li><li><b>서버 저장</b><span>휴대폰을 바꿔도 그대로</span></li><li><b>백업 파일</b><span>설정에서 받기</span></li></ul>
 </section>
 
-<section class="slide" id="p006-4">
+<section class="slide" id="p006-3">
   <div class="label">branch 01 ▸ 핸드머니</div>
   <div class="head"><h1>화면도<br>내 취향대로.</h1><p>라이트와 다크, 설정에서 고릅니다.</p></div>
   <div class="phone" style="left:120px;top:520px;width:400px;height:830px"><img src="screens/01-record-light.png" style="margin-top:-0px"></div><div class="phone" style="left:560px;top:520px;width:400px;height:830px"><img src="screens/01-record-dark.png" style="margin-top:-0px"></div>
 </section>
 
-<section class="slide" id="p006-5">
+<section class="slide" id="p006-4">
   <div class="label">branch 01 ▸ 핸드머니</div>
   <div class="center" style="padding-bottom:80px">
     <img class="icon" src="screens/app-icon-512.png" alt="" style="width:160px;height:160px;border-radius:37px">
