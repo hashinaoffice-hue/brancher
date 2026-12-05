@@ -115,11 +115,11 @@ body { background: #888; font-family: Pretendard, sans-serif; color: var(--ink);
 S = []
 # 004 · 출시 — 표지 후킹: 스스로 묻게 한다 → 답은 4장(검토)
 S.append('\n<!-- 004 · 출시 -->')
-S.append(slide('p004-1', head('이번 달 계획,<br>몇 개 지켰나요?', '월말에 점 하나로 알려 줍니다.', '새로 나온 가계부 · 핸드머니'),
-               cover_box('04-review-light.png', (0, 150, 1170, 1100)), cls='slide cover'))
+S.append(slide('p004-1', head('이번 달 소비 계획,<br>몇 개 지켰나요?', '월말에 점 하나로 알려 줍니다.', '새로 나온 가계부 · 핸드머니'),
+               cover_box('04-review-light.png', (48, 1100, 1122, 2075)), cls='slide cover'))
 S.append(slide('p004-2', head('월급이 들어오면,<br>먼저 나눕니다.', '저축과 소비로. 남는 돈까지.'), box('03-plan-light.png', (0, 0, 1170, 1132))))
 S.append(slide('p004-3', head('쓴 돈은<br>그날 달력에.', '하루하루 쓴 돈이 달력 칸에 보입니다.'), box('01-record-light.png', (0, 0, 1170, 980))))
-S.append(slide('p004-4', head('월말에는<br>점 하나로.', '초록은 계획대로, 빨강은 어긋난 곳.'), box('04-review-light.png', (48, 1100, 1122, 2075))))
+S.append(slide('p004-4', head('월말에는<br>점 하나로.', '초록은 계획대로, 빨강은 어긋난 곳.'), box('04-review-light.png', (30, 150, 1140, 1100))))
 S.append(get('p004-5'))
 
 # 005 · 적는 순간 남은 예산 — 표지 후킹: 일상의 장면 하나
