@@ -35,7 +35,7 @@
 
 | 채널 | 상태 | 할 일 |
 |---|---|---|
-| 인스타 `@brancher.dev` | 게시물 001–003 이미지 완성 · 004–006(핸드머니) 이미지 완성 | **프로필 소개를 바꾸기:** 가지를 뻗는 사람 / 편리하고 즐거운 서비스를 만듭니다. / brancher.lab@gmail.com |
+| 인스타 `@brancher.dev` | 게시물 001–003 이미지 완성 · 004–006(핸드머니) 004 · 005 완성, 006 초안 | **프로필 소개를 바꾸기:** 가지를 뻗는 사람 / 편리하고 즐거운 서비스를 만듭니다. / brancher.lab@gmail.com |
 | 메일 | `brancher.lab@gmail.com` | — |
 | 도메인 | `brancher.kr`로 결정 (`brancher.dev`는 다른 사람 소유) | **구입 확인** |
 
@@ -54,7 +54,7 @@
 
 | 번호 | 이름 | 상태 | 남은 것 |
 |---|---|---|---|
-| `branch 01` | 핸드머니 | **`shipped`** · 웹 2026.10.07 · 구글 플레이 2026.12.05 | **소개 게시물 004–006** 이미지 완성 — 2026.12.05 · 12.08 · 12.12 게시 |
+| `branch 01` | 핸드머니 | **`shipped`** · 웹 2026.10.07 · 구글 플레이 2026.12.05 | **소개 게시물 004–006** 004 · 005 완성 · 006 초안(11월 화면 대기) — 2026.12.05 · 12.08 · 12.12 게시 |
 
 ## 결정 대기
 
@@ -69,7 +69,7 @@
 
 ## 다음 할 일 — 제안 순서
 
-1. **핸드머니 게시물 004–006 올리기:** 004 2026.12.05 → 005 12.08 → 006 12.12, 올린 날을 README에 기록 ([`channels/instagram/posts/004-006-handmoney/`](channels/instagram/posts/004-006-handmoney/README.md)). 원래 흐름: 앱 세션이 `brancher-brief.md` + 스크린샷 push → 여기서 프로젝트 카드 제작 ([`branches/BRIEF.md`](branches/BRIEF.md))
+1. **핸드머니 게시물 004–006 올리기:** 004 2026.12.05 → 005 12.08 → 006 12.12, 올린 날을 README에 기록. 게시물은 만든 뒤 `tools/check-slides.js`로 검수 ([`channels/instagram/posts/004-006-handmoney/`](channels/instagram/posts/004-006-handmoney/README.md)). 원래 흐름: 앱 세션이 `brancher-brief.md` + 스크린샷 push → 여기서 프로젝트 카드 제작 ([`branches/BRIEF.md`](branches/BRIEF.md))
 2. 시안을 아이폰 · 인스타 앱 안에서 확인
 3. Q10 · 도메인 → **운영 v0**: 공개 페이지만 `brancher.kr`에, 공유 미리보기 이미지와 방문 통계 포함
 4. 관리자 모드를 v4 톤으로 다시 만들고 인사이트 연결 (Q8)
