@@ -66,7 +66,7 @@ def get(sid):
     return slide(sid, f'''<div class="center" style="padding-bottom:80px">
     <img class="icon" src="screens/app-icon-512.png" alt="">
     <div class="name">핸드머니</div>
-    <div class="get">무료 · Google Play에서 '핸드머니'<br><span class="url">handmoney.kr</span></div>
+    <div class="get">무료 · Google Play에서 ‘핸드머니’<br><span class="url">handmoney.kr</span></div>
   </div>''', f'<div class="sign">{wm}</div>')
 
 
@@ -115,10 +115,10 @@ body { background: #888; font-family: Pretendard, sans-serif; color: var(--ink);
 S = []
 # 004 · 출시 — 표지 후킹: 스스로 묻게 한다 → 답은 4장(검토)
 S.append('\n<!-- 004 · 출시 -->')
-S.append(slide('p004-1', head('이번 달 계획,<br>몇 개 지켰나요?', '핸드머니는 월말에 점 하나로 알려 줍니다.', '새로 나온 가계부 · 핸드머니'),
+S.append(slide('p004-1', head('이번 달 계획,<br>몇 개 지켰나요?', '월말에 점 하나로 알려 줍니다.', '새로 나온 가계부 · 핸드머니'),
                cover_box('04-review-light.png', (0, 150, 1170, 1100)), cls='slide cover'))
 S.append(slide('p004-2', head('월급이 들어오면,<br>먼저 나눕니다.', '저축과 소비로. 남는 돈까지.'), box('03-plan-light.png', (0, 0, 1170, 1132))))
-S.append(slide('p004-3', head('쓴 돈은<br>그날 달력에.', '하루하루 쓴 돈이 달력 칸에 보입니다.'), box('01-record-light.png', (0, 0, 1170, 1150))))
+S.append(slide('p004-3', head('쓴 돈은<br>그날 달력에.', '하루하루 쓴 돈이 달력 칸에 보입니다.'), box('01-record-light.png', (0, 0, 1170, 980))))
 S.append(slide('p004-4', head('월말에는<br>점 하나로.', '초록은 계획대로, 빨강은 어긋난 곳.'), box('04-review-light.png', (48, 1100, 1122, 2075))))
 S.append(get('p004-5'))
 
@@ -130,9 +130,9 @@ S.append(slide('p005-1', head('이 점심,<br>먹어도 될까?', '금액을 적
                          hls=[(62, 1158, 554, 1194)], pad=14), cls='slide cover'))
 S.append(slide('p005-2', head('항목은<br>내 계획 그대로.', '계획에 적은 항목이 그대로 기록 칸이 됩니다.'),
                box('03-plan-light.png', (40, 1118, 1130, 2110), hls=[(96, 1342, 1074, 1439)], pad=4)))
-S.append(slide('p005-3', head('매달 나가는 돈은<br>한 번만 적습니다.', "정기구독은 결제일에, '매월 반복'은 다음 달부터 알아서."),
+S.append(slide('p005-3', head('매달 나가는 돈은<br>한 번만 적습니다.', '정기구독은 결제일에, ‘매월 반복’은 다음 달부터 알아서.'),
                box('05-subs-light.png', (0, 140, 1170, 1555))))
-S.append(slide('p005-4', head('바탕화면에서<br>바로 적습니다.', "앱을 열지 않아도, 홈 화면 위젯의 '+ 기록'으로."),
+S.append(slide('p005-4', head('바탕화면에서<br>바로 적습니다.', '앱을 열지 않아도, 홈 화면 위젯의 ‘+ 기록’으로.'),
                shot('widget-from-store.png', (0, 0, 644, 589), 800, top=BOX_TOP)))
 S.append(get('p005-5'))
 
