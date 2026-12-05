@@ -3,7 +3,9 @@
 - **형식:** 캐러셀 3개 · 각 장 1080 × 1350 (4:5) · 며칠 간격으로 나눠 올림
 - **기둥:** Product (고객용). Git 은유(ship · merge)는 쓰지 않는다. `branch 01 ▸ 핸드머니` 라벨만 쓴다.
 - **사실의 출처:** 핸드머니 저장소 `store/play/listing-ko.md` · `CLAUDE.md`. 여기 없는 기능은 쓰지 않는다.
-- **상태:** 기획 · 화면 원본(11월 라이트) 대기 · 플레이 승인 대기
+- **상태:** 004 이미지 1차 완성(2026.12.05) · 005 · 006 제작 전 · 플레이 승인 대기
+- **원본:** `slides.html` · 다시 뽑기: `node tools/render-slides.js channels/instagram/posts/004-006-handmoney/slides.html`
+- **화면:** `screens/` — 핸드머니 저장소 `store/brancher/`(작업 브랜치, 2026.12.05 11월판)에서 복사. 아이콘은 `store/play/icon-512.png`
 
 ## 색 — 가지의 색으로 (2026.12.02 결정)
 
