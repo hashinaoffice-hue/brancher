@@ -50,7 +50,7 @@
 - **장면 (뜻 이름):** 서명 → 의미 → 방향 → 시도 → 결과 → 성장 → 문의 → 물러남 (약 13화면). 로고 부분 이름은 마지막 장면에서만
 - **카피 확정본:** [`channels/web-copy.md`](channels/web-copy.md)
 - **원본:** [`channels/web/prototype/src.html`](channels/web/prototype/README.md) · 다시 뽑기 `python3 tools/build-web-prototype.py`
-- **관리자 모드:** 시안 안에 있음(예시 데이터). 디자인은 v3 그대로 — 다시 만들 차례
+- **관리자 모드:** 시안 5에 새로 만듦 (2026.12.08) — 같은 링크의 `#admin`. 3D 가지 그래프 + 2D 숫자, '지금' / '출시 후 예시' 두 데이터. 시안 2 · 3 안의 v3 관리자는 기록으로
 - **아직 확인 못 한 것:** 아이폰 사파리, 인스타 앱 안 브라우저
 
 ## 가지

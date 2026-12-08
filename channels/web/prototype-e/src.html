@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>brancher 시안 5</title>
-<meta name="claude:search" content="A scroll-driven website prototype for brancher, a one-person software maker. The flat logo is a real 3D object: scrolling turns the camera around it, letters tip over onto a floor of fading guidelines, the 45-degree branch slides out of the stem and a green cube lands as the full stop. Flat 2D text, measurement lines and a paper-cut leaf garden sit over the 3D scene, and the last scene presses the object flat into the logo again.">
+<meta name="claude:search" content="A scroll-driven website prototype for brancher, a one-person software maker. The flat logo is a real 3D object: scrolling turns the camera around it, letters tip over onto a floor of fading guidelines, the 45-degree branch slides out of the stem and a green cube lands as the full stop. Flat 2D text, measurement lines and a paper-cut leaf garden sit over the 3D scene, and the last scene presses the object flat into the logo again. A private admin view (#admin) shows a 3D branch graph, branch numbers against merge criteria, and an inbox, with sample data.">
 <style>
 /* FONTS */
 /* VOICE  occasion — a maker's signature: calm, exact, one object
@@ -163,10 +163,131 @@ html.static .logo2d { display: block; width: min(520px, 100%); margin: 0 0 var(-
 html.static .logo2d.sym { width: 160px; }
 html.static .end-parts { display: block; }
 html.static .foot { justify-content: flex-start; }
+
+/* ================= admin (only the maker sees it; Git words are fine here) ================= */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px 0 8px 0; overflow: hidden; margin-left: auto; }
+.seg a { padding: 4px 12px; text-decoration: none; color: var(--muted); font-weight: 600; }
+.seg a[aria-current="true"] { background: var(--fg); color: var(--bg); }
+html.admin-on #gl, html.admin-on #ann, html.admin-on .track, html.admin-on main, html.admin-on .nav, html.admin-on .chip, html.admin-on .menu { display: none !important; }
+#admin { display: none; }
+html.admin-on #admin { display: block; }
+.ad { max-width: 1240px; margin: 0 auto; padding: 0 var(--gut) 72px; }
+.ad-top { position: sticky; top: 0; z-index: 10; background: var(--bg); display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp3) var(--sp5); padding: var(--sp4) 0; border-bottom: 1px solid var(--line); }
+.ad-top svg { width: 96px; height: auto; display: block; }
+.ad-top .who { color: var(--dim); font-weight: 600; font-size: 14px; }
+.tabs { display: flex; gap: var(--sp1); flex-wrap: wrap; }
+.tabs a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 var(--sp3); border-radius: var(--r-s) 0 var(--r-s) 0; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 15px; }
+.tabs a[aria-current="true"] { background: var(--surface); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }
+.tabs .n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 4px 0 4px 0; background: var(--green); color: var(--on-green); font-size: 12px; display: inline-grid; place-items: center; }
+.ad-ctl { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--sp2); align-items: center; }
+.pill { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r-s) 0 var(--r-s) 0; overflow: hidden; }
+.pill button { min-height: 36px; padding: 0 var(--sp3); border: 0; background: none; color: var(--muted); font-weight: 600; font-size: 14px; }
+.pill button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.ex { margin-top: var(--sp4); font-size: 14px; color: var(--dim); }
+.ad h1 { font-size: clamp(26px, 2.8vw, 38px); line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; margin-top: var(--sp3); max-width: 24em; }
+.ad .sub { margin-top: var(--sp2); color: var(--body); font-size: 16px; }
+.ad-grid { margin-top: var(--sp6); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--sp5); }
+.c12 { grid-column: span 12; } .c7 { grid-column: span 7; } .c5 { grid-column: span 5; } .c6 { grid-column: span 6; } .c4 { grid-column: span 4; } .c8 { grid-column: span 8; }
+.panel { background: var(--surface); border-radius: var(--r) 0 var(--r) 0; padding: var(--sp5); display: grid; gap: var(--sp4); align-content: start; }
+.panel-h { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp3); flex-wrap: wrap; }
+.panel-h h2 { font-size: 16px; font-weight: 600; }
+.panel-h .note { font-size: 14px; color: var(--dim); }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp5) var(--sp4); }
+.tile dt { font-size: 14px; color: var(--muted); font-weight: 600; }
+.tile dd { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; margin-top: var(--sp1); white-space: nowrap; }
+.tile .d { display: block; font-size: 14px; font-weight: 400; color: var(--dim); letter-spacing: 0; margin-top: 2px; white-space: normal; }
+.up { color: var(--green); }
+.graph { position: relative; height: 340px; margin: calc(var(--sp5) * -1); margin-bottom: 0; border-radius: var(--r) 0 0 0; overflow: hidden; touch-action: pan-y; cursor: grab; }
+.graph canvas, .graph svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.graph svg { pointer-events: none; overflow: visible; }
+.graph text { font: 600 13px var(--font); fill: var(--fg); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+.graph text.s { fill: var(--muted); font-weight: 400; }
+.graph .ln { fill: none; stroke: var(--dim); stroke-width: 1.25; }
+.graph .dash { stroke-dasharray: 4 5; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--sp2) var(--sp5); font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sq.line { background: transparent; box-shadow: inset 0 0 0 1.5px var(--dim); }
+.sq.gray { background: #5C625F; }
+.tw { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th { text-align: left; font-weight: 600; font-size: 13px; color: var(--dim); padding: 0 var(--sp3) var(--sp2) 0; white-space: nowrap; }
+td { padding: var(--sp3) var(--sp3) var(--sp3) 0; border-top: 1px solid var(--line); vertical-align: middle; }
+td.num, th.num { text-align: right; font-feature-settings: "tnum"; white-space: nowrap; }
+td a { color: var(--fg); font-weight: 600; text-decoration: none; white-space: nowrap; }
+td a:hover { text-decoration: underline; }
+.st { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; white-space: nowrap; }
+.mini { display: flex; gap: 4px; }
+.mini i { width: 18px; height: 6px; border-radius: 1px; background: var(--line); }
+.mini i.ok { background: var(--green); }
+.bars { display: grid; gap: var(--sp3); }
+.bar { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 3.5em; align-items: center; gap: var(--sp3); font-size: 14px; }
+.bar .tr { height: 10px; background: var(--line); border-radius: 2px 0 2px 0; overflow: hidden; }
+.bar .tr b { display: block; height: 100%; background: #8A928E; }
+.bar.hi .tr b { background: var(--green); }
+.bar .v { text-align: right; font-feature-settings: "tnum"; color: var(--body); }
+.crit { display: grid; gap: var(--sp5); }
+.cr { display: grid; gap: var(--sp2); }
+.cr-h { display: flex; justify-content: space-between; gap: var(--sp3); align-items: baseline; flex-wrap: wrap; }
+.cr-h b { font-weight: 600; }
+.cr-h span { font-size: 14px; color: var(--muted); font-feature-settings: "tnum"; }
+.meter { position: relative; height: 12px; background: var(--line); border-radius: 2px 0 2px 0; }
+.meter b { position: absolute; left: 0; top: 0; bottom: 0; background: #8A928E; border-radius: 2px 0 2px 0; }
+.meter b.ok { background: var(--green); }
+.meter i { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--fg); }
+.goal { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
+.goal input { width: 84px; height: 36px; padding: 0 10px; font-size: 16px; color: var(--fg); background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); border-radius: var(--r-s) 0 var(--r-s) 0; text-align: right; font-feature-settings: "tnum"; }
+.btn { min-height: 44px; padding: 0 var(--sp4); border: 0; border-radius: var(--r-s) 0 var(--r-s) 0; background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--fg); font-weight: 600; font-size: 15px; }
+.btn:hover { box-shadow: inset 0 0 0 1px var(--dim); }
+.btn.pri { background: var(--green); color: var(--on-green); box-shadow: none; }
+.btn:disabled { opacity: 0.38; cursor: default; }
+.row { display: flex; flex-wrap: wrap; gap: var(--sp2); align-items: center; }
+.chart { position: relative; height: 260px; }
+.chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.chart text { font: 13px var(--font); fill: var(--dim); font-feature-settings: "tnum"; }
+.chart .lab { fill: var(--fg); font-weight: 600; }
+.figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp4); }
+.figs dt { font-size: 13px; color: var(--dim); font-weight: 600; }
+.figs dd { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.log { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--sp3); font-size: 15px; }
+.log li { display: grid; grid-template-columns: 6.5em 14px minmax(0, 1fr); gap: var(--sp2); align-items: center; }
+.log time { color: var(--dim); font-feature-settings: "tnum"; }
+.kv { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: var(--sp2) var(--sp3); font-size: 15px; }
+.kv dt { color: var(--dim); font-weight: 600; font-size: 14px; }
+.empty { color: var(--dim); font-size: 15px; padding: var(--sp5) 0; }
+.ibx { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sp5); margin-top: var(--sp5); align-items: start; }
+.list { display: grid; gap: var(--sp2); }
+.msg { display: grid; gap: 4px; text-align: left; width: 100%; padding: var(--sp3) var(--sp4); border: 0; border-radius: var(--r) 0 var(--r) 0; background: var(--surface); color: var(--fg); box-shadow: inset 0 0 0 1px transparent; }
+.msg[aria-current="true"] { box-shadow: inset 0 0 0 1px var(--fg); }
+.msg .m1 { display: flex; gap: var(--sp2); align-items: center; font-size: 13px; color: var(--dim); }
+.msg .m2 { font-weight: 600; font-size: 15px; }
+.msg .m3 { font-size: 14px; color: var(--body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag { font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 3px 0 3px 0; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
+.tag.new { background: var(--green); color: var(--on-green); box-shadow: none; }
+.body { white-space: pre-wrap; font-size: 16px; color: var(--body); }
+select { font: inherit; font-size: 15px; height: 40px; padding: 0 var(--sp3); color: var(--fg); background: var(--bg); border: 0; box-shadow: inset 0 0 0 1px var(--line); border-radius: var(--r-s) 0 var(--r-s) 0; }
+.dlg { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: var(--gut); background: rgba(15,17,16,0.72); }
+.dlg-in { width: min(440px, 100%); background: var(--surface); border-radius: var(--r) 0 var(--r) 0; padding: var(--sp5); display: grid; gap: var(--sp4); box-shadow: inset 0 0 0 1px var(--line); }
+.dlg-in h2 { font-size: 20px; letter-spacing: -0.02em; }
+.dlg-in p { color: var(--body); }
+.toast { position: fixed; z-index: 45; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px 0 10px 0; font-weight: 600; font-size: 14px; }
+@media (max-width: 900px) {
+  .c7, .c5, .c6, .c4, .c8 { grid-column: span 12; }
+  .ibx { grid-template-columns: minmax(0, 1fr); }
+  .ad-ctl { margin-left: 0; }
+}
+@media (max-width: 600px) {
+  .tile dd { font-size: 26px; }
+  .graph { height: 280px; }
+  .figs dd { font-size: 20px; }
+  .hide-s { display: none; }
+  .bar { grid-template-columns: 7em minmax(0, 1fr) 3em; }
+  table { font-size: 14px; }
+}
 </style>
 </head>
 <body>
-<div class="proto"><b>brancher 시안 5 · 3D + 2D</b><span>정면에서 보면 로고, 걸어 들어가면 입체. 시안에서만 보이는 줄입니다.</span></div>
+<div class="proto"><b>brancher 시안 5 · 3D + 2D</b><span>정면에서 보면 로고, 걸어 들어가면 입체. 시안에서만 보이는 줄입니다.</span><nav class="seg" aria-label="화면"><a href="#" aria-current="true">공개 페이지</a><a href="#admin" aria-current="false">관리자</a></nav></div>
+<div id="admin"></div>
 
 <canvas id="gl" aria-hidden="true"></canvas>
 <svg id="ann" aria-hidden="true"></svg>
@@ -277,6 +398,7 @@ html.static .foot { justify-content: flex-start; }
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var gl = false;
   try { var c = document.createElement('canvas'); gl = !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
+  document.documentElement.dataset.gl = gl ? '1' : '0';
   if (reduce || !gl) document.documentElement.classList.add('static');
 })();
 </script>
@@ -334,53 +456,56 @@ document.getElementById('form').addEventListener('submit', e => {
   fine.textContent = '시안이라 실제로 보내지지는 않습니다. 운영에서는 2일 안에 메일로 답장합니다.';
 });
 
+/* ---------- shared 3D geometry: logo paths → solids (used by the page and the admin graph) ---------- */
+const T = window.THREE;
+const K = 0.01;                    /* world units per logo unit */
+const DEP = 43.1;                  /* depth = stem width, so the stem is a square pillar and the square a cube */
+const FZ = DEP / 2;                /* front face */
+const W3 = (x, y, z) => new T.Vector3((x - 256) * K, -(y - 256) * K, (z || 0) * K);
+const BL = 110.79, BT = 61.98, BS = 1.97;   /* b's stem → symbol stem (brand book: ×1.97) */
+const wmX = x => 193.41 + (x - BL) * BS, wmY = y => 124.92 + (y - BT) * BS;
+
+/* minimal SVG path → THREE.ShapePath */
+function shapes(d, map) {
+  const t = d.match(/[MmLlHhVvCcSsZz]|-?(?:\d*\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/g);
+  const sp = new T.ShapePath();
+  let i = 0, cmd = '', x = 0, y = 0, sx = 0, sy = 0, cx = 0, cy = 0;
+  const n = () => parseFloat(t[i++]);
+  const P = (X, Y) => { const [a, b] = map(X, Y); return [(a - 256) * K, -(b - 256) * K]; };
+  while (i < t.length) {
+    if (/[a-z]/i.test(t[i])) cmd = t[i++];
+    const rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
+    if (C === 'M') { let X = n(), Y = n(); if (rel) { X += x; Y += y; } x = sx = X; y = sy = Y; sp.moveTo(...P(x, y)); cmd = rel ? 'l' : 'L'; }
+    else if (C === 'L') { let X = n(), Y = n(); if (rel) { X += x; Y += y; } x = X; y = Y; sp.lineTo(...P(x, y)); }
+    else if (C === 'H') { let X = n(); if (rel) X += x; x = X; sp.lineTo(...P(x, y)); }
+    else if (C === 'V') { let Y = n(); if (rel) Y += y; y = Y; sp.lineTo(...P(x, y)); }
+    else if (C === 'C' || C === 'S') {
+      let a, b; if (C === 'S') { a = 2 * x - cx; b = 2 * y - cy; } else { a = n(); b = n(); if (rel) { a += x; b += y; } }
+      let c = n(), e = n(), f = n(), g = n(); if (rel) { c += x; e += y; f += x; g += y; }
+      sp.bezierCurveTo(...P(a, b), ...P(c, e), ...P(f, g)); cx = c; cy = e; x = f; y = g; continue;
+    } else if (C === 'Z') { x = sx; y = sy; }
+    cx = x; cy = y;
+  }
+  return sp.toShapes(true);
+}
+const ID = (x, y) => [x, y];
+function mat(hex, side) {
+  const m = side ? new T.MeshLambertMaterial({ color: hex }) : new T.MeshBasicMaterial({ color: hex });
+  if (side) { m.flatShading = true; m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1; } /* front faces win at shared edges */
+  return m;
+}
+function solid(d, map, hex, sideHex) {
+  const g = new T.ExtrudeGeometry(shapes(d, map), { depth: DEP * K, bevelEnabled: false, curveSegments: 10 });
+  g.translate(0, 0, -FZ * K);
+  return new T.Mesh(g, [mat(hex, false), mat(sideHex || hex, true)]);
+}
+
+
 if (!root.classList.contains('static') && window.THREE) start3d(); else root.classList.add('static');
+startAdmin();
 
 function start3d() {
-  const T = THREE;
-  const K = 0.01;                    /* world units per logo unit */
-  const DEP = 43.1;                  /* depth = stem width, so the stem is a square pillar and the square a cube */
-  const FZ = DEP / 2;                /* front face */
-  const W3 = (x, y, z) => new T.Vector3((x - 256) * K, -(y - 256) * K, (z || 0) * K);
-  const BL = 110.79, BT = 61.98, BS = 1.97;   /* b's stem → symbol stem (brand book: ×1.97) */
-  const wmX = x => 193.41 + (x - BL) * BS, wmY = y => 124.92 + (y - BT) * BS;
-
-  /* minimal SVG path → THREE.ShapePath */
-  function shapes(d, map) {
-    const t = d.match(/[MmLlHhVvCcSsZz]|-?(?:\d*\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/g);
-    const sp = new T.ShapePath();
-    let i = 0, cmd = '', x = 0, y = 0, sx = 0, sy = 0, cx = 0, cy = 0;
-    const n = () => parseFloat(t[i++]);
-    const P = (X, Y) => { const [a, b] = map(X, Y); return [(a - 256) * K, -(b - 256) * K]; };
-    while (i < t.length) {
-      if (/[a-z]/i.test(t[i])) cmd = t[i++];
-      const rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
-      if (C === 'M') { let X = n(), Y = n(); if (rel) { X += x; Y += y; } x = sx = X; y = sy = Y; sp.moveTo(...P(x, y)); cmd = rel ? 'l' : 'L'; }
-      else if (C === 'L') { let X = n(), Y = n(); if (rel) { X += x; Y += y; } x = X; y = Y; sp.lineTo(...P(x, y)); }
-      else if (C === 'H') { let X = n(); if (rel) X += x; x = X; sp.lineTo(...P(x, y)); }
-      else if (C === 'V') { let Y = n(); if (rel) Y += y; y = Y; sp.lineTo(...P(x, y)); }
-      else if (C === 'C' || C === 'S') {
-        let a, b; if (C === 'S') { a = 2 * x - cx; b = 2 * y - cy; } else { a = n(); b = n(); if (rel) { a += x; b += y; } }
-        let c = n(), e = n(), f = n(), g = n(); if (rel) { c += x; e += y; f += x; g += y; }
-        sp.bezierCurveTo(...P(a, b), ...P(c, e), ...P(f, g)); cx = c; cy = e; x = f; y = g; continue;
-      } else if (C === 'Z') { x = sx; y = sy; }
-      cx = x; cy = y;
-    }
-    return sp.toShapes(true);
-  }
-  const ID = (x, y) => [x, y];
   const light = new T.Vector3(-0.45, 0.8, 0.55).normalize();
-  function mat(hex, side) {
-    const m = side ? new T.MeshLambertMaterial({ color: hex }) : new T.MeshBasicMaterial({ color: hex });
-    if (side) { m.flatShading = true; m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1; } /* front faces win at shared edges */
-    return m;
-  }
-  function solid(d, map, hex, sideHex) {
-    const g = new T.ExtrudeGeometry(shapes(d, map), { depth: DEP * K, bevelEnabled: false, curveSegments: 10 });
-    g.translate(0, 0, -FZ * K);
-    return new T.Mesh(g, [mat(hex, false), mat(sideHex || hex, true)]);
-  }
-
   const canvas = document.getElementById('gl');
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setClearColor(BLACK);
@@ -669,6 +794,7 @@ function start3d() {
   let u = 0, last = performance.now(), first = true;
   const target = () => clamp((window.scrollY - trackTop()) / UNIT, 0, U_END);
   function frame(now) {
+    if (root.classList.contains('admin-on')) { last = now; requestAnimationFrame(frame); return; }
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     const ut = target();
     if (first || Math.abs(ut - u) > 3) { u = ut; first = false; } else u += (ut - u) * (1 - Math.exp(-dt / TAU));
@@ -703,6 +829,394 @@ function start3d() {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+}
+
+/* ======================= admin ======================= */
+/* Example data. In production the numbers come from the analytics tool (channels/web.md: Q8). */
+function startAdmin() {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = n => Number(n).toLocaleString('ko-KR');
+  const clampA = (v, a, b) => Math.min(b, Math.max(a, v));
+  const pad = n => String(n).padStart(2, '0');
+  const dstr = d => `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
+  const parseD = s => { const [y, m, d] = s.split('.').map(Number); return new Date(y, m - 1, d); };
+  const days = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
+  const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return dstr(d); };
+
+  const LAUNCH = '2026.12.01', EX_TODAY = '2026.12.31';
+  const PERIOD = {
+    7: { v: 412, prev: 349, go: 58, src: [['인스타 바이오', 264], ['인스타 스토리', 74], ['검색', 37], ['직접', 37]] },
+    30: { v: 1630, prev: 1410, go: 221, src: [['인스타 바이오', 1010], ['인스타 스토리', 310], ['검색', 160], ['직접', 150]] },
+    90: { v: 3880, prev: 2950, go: 402, src: [['인스타 바이오', 2400], ['인스타 스토리', 700], ['검색', 420], ['직접', 360]] }
+  };
+  const REACH = [['처음', 100], ['의미', 86], ['방향', 78], ['시도', 71], ['결과', 64], ['성장', 55], ['문의', 41], ['끝', 33]];
+  const DAU = [44, 39, 31, 28, 26, 25, 27, 24, 23, 25, 26, 24, 27, 28, 26, 29, 30, 28, 31, 32, 30, 33, 34, 33, 35, 36, 34, 37, 36, 38, 39];
+  const MARKS = [[0, '출시'], [17, '인스타 게시물 007']];
+  const B_SRC = [['인스타 바이오', 46], ['포트폴리오 바로가기', 22], ['검색', 18], ['직접', 14]];
+  const NUMS = { wau: 142, wauPrev: 128, mau: 286, d1: 41, d7: 24, d30: 17, err: 0.3, p95: 420 };
+  const CRIT0 = [{ k: 'd1', name: 'D1 리텐션', goal: 35, unit: '%' }, { k: 'd30', name: 'D30 리텐션', goal: 20, unit: '%' }, { k: 'mau', name: 'MAU', goal: 300, unit: '' }];
+  const MSGS0 = [
+    { id: 1, date: '2026.12.29', from: 'partner@example.com', kind: '광고', status: 'new', result: '', body: '안녕하세요. 인스타 게시물 광고 단가와 진행 방식을 여쭙고 싶습니다.\n가능한 일정도 함께 알려주시면 감사하겠습니다.' },
+    { id: 2, date: '2026.12.27', from: 'maker@example.com', kind: '협업', status: 'new', result: '', body: '1인 개발을 하고 있습니다. 서로의 서비스를 소개하는 협업이 가능한지 궁금합니다.' },
+    { id: 3, date: '2026.12.20', from: 'hello@example.com', kind: '기타', status: 'replied', result: '', body: '다음 서비스는 언제쯤 나오나요? 소식 기다리겠습니다.', took: 6 },
+    { id: 4, date: '2026.12.11', from: 'biz@example.com', kind: '제휴', status: 'archived', result: '보류', body: '제휴 제안서를 보내드립니다. 검토 부탁드립니다.', took: 12 }
+  ];
+  const ST_WORD = { open: 'open', shipped: 'shipped', merged: 'merged', closed: 'closed' };
+  const ST_KO = { open: '만드는 중', shipped: '출시', merged: '키우는 중', closed: '종료' };
+  const MSG_ST = { new: '새 문의', replied: '답장함', archived: '보관' };
+
+  /* one viewer's state; example only */
+  const KEY = 'brancher-admin-e1';
+  const fresh = () => ({
+    phase: 'after', period: 7, filter: 'new', open: 1,
+    now: { status: 'open', log: [], goals: CRIT0.map(c => c.goal), confirmed: false, msgs: [] },
+    after: { status: 'shipped', log: [{ d: LAUNCH, t: 'ship — 출시' }], goals: CRIT0.map(c => c.goal), confirmed: true, msgs: MSGS0.map(m => ({ ...m })) }
+  });
+  let S = fresh();
+  try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.now && j.after) S = Object.assign(fresh(), j); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const P = () => S[S.phase];
+  const today = () => S.phase === 'after' ? EX_TODAY : dstr(new Date());
+  const hasNums = () => S.phase === 'after' && P().status !== 'open';
+  const cur = k => NUMS[k];
+  const met = () => CRIT0.filter((c, i) => cur(c.k) >= P().goals[i]).length;
+  const deadline = () => addDays(LAUNCH, 56);
+
+  /* ---------- shell ---------- */
+  const el = $('admin');
+  el.innerHTML = `<div class="ad">
+    <div class="ad-top">
+      <svg viewBox="100 50 710 160" aria-label="brancher">${WM.map((d, i) => `<path d="${d}" fill="${i === 8 ? GREEN : WHITE}"/>`).join('')}</svg>
+      <span class="who">admin</span>
+      <nav class="tabs" id="ad-tabs" aria-label="관리자 화면"></nav>
+      <div class="ad-ctl">
+        <div class="pill" role="group" aria-label="데이터"><button type="button" data-phase="now">지금</button><button type="button" data-phase="after">출시 후 예시</button></div>
+        <button type="button" class="btn" id="reset" style="min-height:36px;font-size:14px">처음 상태로</button>
+      </div>
+    </div>
+    <div id="ad-view"></div>
+  </div>
+  <div class="dlg" id="dlg" hidden><div class="dlg-in" role="dialog" aria-modal="true" aria-labelledby="dlg-t"><h2 id="dlg-t"></h2><p id="dlg-p"></p><div class="row"><button type="button" class="btn pri" id="dlg-ok"></button><button type="button" class="btn" id="dlg-no">취소</button></div></div></div>
+  <div class="toast" id="toast" hidden></div>`;
+  let toastT;
+  const toast = m => { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2400); };
+  let dlgDo = null;
+  const ask = (t, p, ok, fn) => { $('dlg-t').textContent = t; $('dlg-p').textContent = p; $('dlg-ok').textContent = ok; dlgDo = fn; $('dlg').hidden = false; $('dlg-ok').focus(); };
+  $('dlg-no').onclick = () => { $('dlg').hidden = true; };
+  $('dlg-ok').onclick = () => { $('dlg').hidden = true; if (dlgDo) dlgDo(); };
+  $('dlg').addEventListener('keydown', e => { if (e.key === 'Escape') $('dlg').hidden = true; });
+
+  let tab = 'main';
+  function view() {
+    const newN = P().msgs.filter(m => m.status === 'new').length;
+    $('ad-tabs').innerHTML = [['main', '#admin', 'main'], ['branch', '#admin-branch-01', 'branch 01'], ['inbox', '#admin-inbox', 'inbox']]
+      .map(([k, h, t]) => `<a href="${h}" aria-current="${tab === k}">${t}${k === 'inbox' && newN ? `<span class="n tnum">${newN}</span>` : ''}</a>`).join('');
+    el.querySelectorAll('[data-phase]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.phase === S.phase)));
+    stopGraph();
+    $('ad-view').innerHTML = tab === 'main' ? main() : tab === 'branch' ? branch() : inbox();
+    if (tab === 'main') startGraph($('graph'));
+    if (tab === 'branch' && hasNums()) drawChart();
+  }
+
+  const exLine = () => S.phase === 'after'
+    ? `<p class="ex">예시 데이터 · 출시 30일째(${EX_TODAY})를 가정한 화면입니다. 운영에서는 분석 도구에서 숫자를 가져옵니다.</p>`
+    : `<p class="ex">지금의 사실만 보입니다. 숫자는 운영 v0에서 분석 스크립트를 심은 날부터 쌓입니다.</p>`;
+  const statusChip = s => `<span class="st"><i class="sq ${s === 'open' ? 'line' : s === 'closed' ? 'gray' : ''}"></i>${ST_WORD[s]}</span>`;
+  const bars = (rows, hiFirst, unit) => {
+    const max = Math.max(...rows.map(r => r[1]));
+    return `<div class="bars">${rows.map((r, i) => `<div class="bar${hiFirst && i === 0 ? ' hi' : ''}"><span>${esc(r[0])}</span><span class="tr"><b style="width:${(r[1] / max * 100).toFixed(1)}%"></b></span><span class="v">${fmt(r[1])}${unit || ''}</span></div>`).join('')}</div>`;
+  };
+
+  /* ---------- main ---------- */
+  function headline() {
+    const s = P().status;
+    if (S.phase === 'now') {
+      if (s === 'open') return P().confirmed
+        ? ['branch 01의 merge 기준을 정했습니다. 출시를 기다립니다.', '기준은 출시 후 8주 동안 이 화면에서 매일 확인합니다.']
+        : ['출시 전에 branch 01의 merge 기준을 정하세요.', '기준을 출시 전에 적어야 merge가 감이 아니라 원칙이 됩니다.'];
+    }
+    if (s === 'open') return ['branch 01은 아직 open입니다.', '출시하면 이 화면에 숫자가 쌓입니다.'];
+    if (s === 'merged') return ['branch 01을 키우고 있습니다.', `merge ${P().log.filter(l => l.t.startsWith('merge')).map(l => l.d).pop() || ''} · 기준 ${CRIT0.length}개 중 ${met()}개 달성`];
+    if (s === 'closed') return ['branch 01을 닫았습니다. 기록은 남겨 둡니다.', '번호는 다시 쓰지 않습니다.'];
+    const miss = CRIT0.map((c, i) => ({ c, g: P().goals[i] })).filter(x => cur(x.c.k) < x.g);
+    const left = days(today(), deadline());
+    return [`branch 01은 merge 기준 ${CRIT0.length}개 중 ${met()}개를 넘었습니다.`,
+      miss.length ? miss.map(x => `${x.c.name} ${fmt(cur(x.c.k))}${x.c.unit} · 목표 ${fmt(x.g)}${x.c.unit}`).join(' / ') + ` · 기한까지 ${left}일` : `기한까지 ${left}일. merge할 수 있습니다.`];
+  }
+  function main() {
+    const [h, sub] = headline(), p = P(), pr = PERIOD[S.period], after = S.phase === 'after';
+    const ch = after ? Math.round((pr.v / pr.prev - 1) * 100) : 0;
+    const newN = p.msgs.filter(m => m.status === 'new').length;
+    const lastShip = p.log.filter(l => l.t.startsWith('ship')).map(l => l.d).pop();
+    const tiles = after ? `
+      <div class="tile"><dt>포트폴리오 방문자</dt><dd class="tnum">${fmt(pr.v)}<span class="d"><span class="up">+${ch}%</span> 지난 ${S.period}일 대비</span></dd></div>
+      <div class="tile"><dt>바로가기 클릭</dt><dd class="tnum">${fmt(pr.go)}<span class="d">방문자의 ${(pr.go / pr.v * 100).toFixed(1)}%가 서비스로</span></dd></div>
+      <div class="tile"><dt>새 문의</dt><dd class="tnum">${newN}<span class="d"><a href="#admin-inbox" style="color:inherit">inbox 열기</a></span></dd></div>
+      <div class="tile"><dt>가지</dt><dd class="tnum">${1}<span class="d">${['open', 'shipped', 'merged', 'closed'].map(k => `${k} ${p.status === k ? 1 : 0}`).join(' · ')}</span></dd></div>
+      <div class="tile"><dt>답장까지 평균</dt><dd class="tnum">${(() => { const t = p.msgs.filter(m => m.took != null).map(m => m.took); return t.length ? Math.round(t.reduce((a, b) => a + b, 0) / t.length) + '시간' : '—'; })()}<span class="d">약속 2일 (Q18)</span></dd></div>
+      <div class="tile"><dt>마지막 ship 뒤</dt><dd class="tnum">${lastShip ? days(lastShip, today()) + '일' : '—'}<span class="d">${lastShip ? 'branch 01 · ' + lastShip : '아직 ship 없음'}</span></dd></div>`
+      : `
+      <div class="tile"><dt>포트폴리오 방문자</dt><dd class="tnum">—<span class="d">운영 v0부터 집계</span></dd></div>
+      <div class="tile"><dt>새 문의</dt><dd class="tnum">${newN}<span class="d">문의 양식은 운영 v1부터</span></dd></div>
+      <div class="tile"><dt>가지</dt><dd class="tnum">1<span class="d">open 1 · shipped 0</span></dd></div>
+      <div class="tile"><dt>시작</dt><dd class="tnum">2026.10<span class="d">운영 1인</span></dd></div>`;
+    const s = p.status, nums = hasNums();
+    const wch = Math.round((NUMS.wau / NUMS.wauPrev - 1) * 100);
+    const row = `<tr><td><a href="#admin-branch-01">branch 01 ▸ 핸드머니</a></td><td>${statusChip(s)}</td>
+      <td class="num">${nums ? DAU[DAU.length - 1] : '—'}</td><td class="num">${nums ? NUMS.wau : '—'}</td><td class="num">${nums ? NUMS.mau : '—'}</td>
+      <td class="num hide-s">${nums ? `<span class="up">+${wch}%</span>` : '—'}</td>
+      <td><span class="mini" aria-label="기준 ${met()}/${CRIT0.length}">${CRIT0.map((c, i) => `<i class="${nums && cur(c.k) >= p.goals[i] ? 'ok' : ''}"></i>`).join('')}</span></td>
+      <td class="num hide-s">${s === 'shipped' && after ? days(today(), deadline()) + '일' : s === 'open' ? (p.confirmed ? '출시 후 8주' : '기준 미정') : '—'}</td></tr>`;
+    return `${exLine()}<h1>${esc(h)}</h1><p class="sub">${esc(sub)}</p>
+    <div class="ad-grid">
+      <section class="panel c7" aria-label="가지 그래프">
+        <div class="graph" id="graph"><canvas></canvas><svg></svg></div>
+        <div class="legend"><span><i class="sq"></i>shipped · merged</span><span><i class="sq line"></i>open</span><span><i class="sq gray"></i>closed</span><span>점선 = 다음 가지 자리 · 끌어서 돌려 보기</span></div>
+      </section>
+      <section class="panel c5"><div class="panel-h"><h2>brancher</h2>${after ? `<div class="pill" role="group" aria-label="기간">${[7, 30, 90].map(n => `<button type="button" data-period="${n}" aria-pressed="${S.period === n}">${n}일</button>`).join('')}</div>` : ''}</div><dl class="tiles">${tiles}</dl></section>
+      <section class="panel c12"><div class="panel-h"><h2>가지</h2><span class="note">DAU · WAU · MAU는 핵심 행동 1번 이상 한 사용자 (핸드머니 = 기록 1건)</span></div>
+        <div class="tw"><table><thead><tr><th>가지</th><th>상태</th><th class="num">DAU</th><th class="num">WAU</th><th class="num">MAU</th><th class="num hide-s">WAU 지난주 대비</th><th>merge 기준</th><th class="num hide-s">기한</th></tr></thead>
+        <tbody>${row}<tr><td style="color:var(--dim)">잔가지</td><td colspan="7" style="color:var(--dim)">아직 없음 · 첫 잔가지를 다듬는 중</td></tr></tbody></table></div></section>
+      ${after ? `<section class="panel c6"><div class="panel-h"><h2>포트폴리오 유입</h2><span class="note tnum">지난 ${S.period}일 · 첫 방문 경로</span></div>${bars(pr.src, true)}</section>
+      <section class="panel c6"><div class="panel-h"><h2>장면 도달</h2><span class="note">방문자 중 그 장면까지 본 비율</span></div>${bars(REACH, false, '%')}</section>` : `
+      <section class="panel c12"><div class="panel-h"><h2>다음 할 일</h2></div><ol class="log" style="list-style:decimal;padding-left:1.2em">
+        <li style="display:list-item">branch 01 merge 기준 확정 — <a href="#admin-branch-01" style="color:var(--fg)">branch 01에서 정하기</a></li>
+        <li style="display:list-item">운영 v0: 공개 페이지를 brancher.kr에, 분석 스크립트와 함께</li>
+        <li style="display:list-item">시안을 아이폰 · 인스타 앱 안에서 확인</li></ol></section>`}
+    </div>`;
+  }
+
+  /* ---------- branch 01 ---------- */
+  function branch() {
+    const p = P(), s = p.status, nums = hasNums(), after = S.phase === 'after';
+    const can = { ship: s === 'open', merge: s === 'shipped', close: s !== 'closed' };
+    const crit = CRIT0.map((c, i) => {
+      const g = p.goals[i], v = cur(c.k), ok = nums && v >= g, max = Math.max(g, v) * 1.25;
+      return `<div class="cr"><div class="cr-h"><b>${c.name}</b><span>${nums ? `지금 ${fmt(v)}${c.unit} · ` : ''}목표 ${fmt(g)}${c.unit}${nums ? (ok ? ' · 달성' : ` · ${fmt(g - v)}${c.unit === '%' ? '%p' : '명'} 남음`) : ''}</span></div>
+        ${nums ? `<div class="meter" role="img" aria-label="${c.name} ${v}${c.unit}, 목표 ${g}${c.unit}"><b class="${ok ? 'ok' : ''}" style="width:${(v / max * 100).toFixed(1)}%"></b><i style="left:${(g / max * 100).toFixed(1)}%"></i></div>` : ''}
+        <label class="goal">목표<input type="number" inputmode="decimal" min="0" id="goal-${c.k}" data-goal="${i}" value="${g}">${c.unit || '명'}</label></div>`;
+    }).join('');
+    const logRows = p.log.slice().reverse().map(l => `<li><time>${l.d}</time><i class="sq ${l.t.startsWith('close') ? 'gray' : l.t.startsWith('open') ? 'line' : ''}"></i><span>${esc(l.t)}</span></li>`).join('') +
+      `<li><time>2026.10</time><i class="sq line"></i><span>open — 시작</span></li>`;
+    return `${exLine()}<h1>branch 01 ▸ 핸드머니</h1><p class="sub">계획·기록·검토 자산관리 앱 · ${statusChip(s)}</p>
+    <div class="row" style="margin-top:var(--sp4)">
+      <button type="button" class="btn${can.ship ? ' pri' : ''}" data-act="ship" ${can.ship ? '' : 'disabled'}>ship</button>
+      <button type="button" class="btn${can.merge && nums && met() === CRIT0.length ? ' pri' : ''}" data-act="merge" ${can.merge ? '' : 'disabled'}>merge</button>
+      <button type="button" class="btn" data-act="close" ${can.close ? '' : 'disabled'}>close</button>
+    </div>
+    <div class="ad-grid">
+      <section class="panel c7"><div class="panel-h"><h2>merge 기준</h2><span class="note tnum">${after && s !== 'open' ? `출시 후 8주 · ${deadline()}까지` : '출시 후 8주 안에'}${p.confirmed ? ' · 확정' : ' · 제안'}</span></div>
+        <div class="crit">${crit}</div>
+        <div class="row">${p.confirmed ? '' : '<button type="button" class="btn pri" id="confirm">기준 확정</button>'}<button type="button" class="btn" id="copy-md">기록 양식으로 복사</button></div>
+        <p class="ex" style="margin:0">리텐션을 하나 이상 넣습니다. 사용자 수는 홍보로 올릴 수 있지만 돌아오는 사람은 못 올립니다.</p></section>
+      <section class="panel c5"><div class="panel-h"><h2>지금 숫자</h2><span class="note">${nums ? `${today()} 기준` : '출시 후부터'}</span></div>
+        <dl class="figs">${[['DAU', nums ? DAU[DAU.length - 1] : '—'], ['WAU', nums ? NUMS.wau : '—'], ['MAU', nums ? NUMS.mau : '—'], ['D1', nums ? NUMS.d1 + '%' : '—'], ['D7', nums ? NUMS.d7 + '%' : '—'], ['D30', nums ? NUMS.d30 + '%' : '—'], ['DAU/MAU', nums ? Math.round(DAU[DAU.length - 1] / NUMS.mau * 100) + '%' : '—'], ['오류', nums ? NUMS.err + '%' : '—'], ['응답 p95', nums ? NUMS.p95 + 'ms' : '—']]
+          .map(([k, v]) => `<div><dt>${k}</dt><dd class="tnum">${v}</dd></div>`).join('')}</dl></section>
+      ${nums ? `<section class="panel c12"><div class="panel-h"><h2 class="tnum">DAU, ${LAUNCH.slice(5)}–${today().slice(5)}</h2><span class="note">어제보다 늘었는지가 아니라 바닥이 올라오는지를 봅니다</span></div><div class="chart" id="chart"><svg></svg></div></section>
+      <section class="panel c4"><div class="panel-h"><h2>유입</h2><span class="note">신규 사용자의 첫 경로</span></div>${bars(B_SRC, true, '%')}</section>` : ''}
+      <section class="panel ${nums ? 'c4' : 'c6'}"><div class="panel-h"><h2>기록</h2><span class="note">번호와 기록은 지우지 않습니다</span></div><ol class="log">${logRows}</ol></section>
+      <section class="panel ${nums ? 'c4' : 'c6'}"><div class="panel-h"><h2>등록 정보</h2><span class="note">공개 페이지 카드가 됩니다</span></div>
+        <dl class="kv"><dt>한 줄</dt><dd>계획·기록·검토 자산관리 앱</dd><dt>핵심 행동</dt><dd>기록 1건 작성</dd><dt>공개 이름</dt><dd>${s === 'open' ? '출시할 때 공개 · 지금 카드: 출시 준비 중' : '핸드머니'}</dd><dt>공개 카드</dt><dd>${ST_KO[s]}${s === 'shipped' || s === 'merged' ? ' · 그린 스퀘어' : ' · 회색 스퀘어'}</dd></dl></section>
+    </div>`;
+  }
+  function drawChart() {
+    const box = $('chart'); if (!box) return;
+    const svg = box.querySelector('svg');
+    const draw = () => {
+      const W = box.clientWidth, H = box.clientHeight, L = 36, R = 44, Tp = 28, B = 26;
+      const max = Math.ceil(Math.max(...DAU) / 10) * 10, n = DAU.length;
+      const x = i => L + i / (n - 1) * (W - L - R), y = v => Tp + (1 - v / max) * (H - Tp - B);
+      let g = '';
+      for (let v = 0; v <= max; v += 10) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2A2F2C"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+      const step = W < 520 ? 10 : 5;
+      for (let i = 0; i < n; i += step) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${addDays(LAUNCH, i).slice(5)}</text>`;
+      MARKS.forEach(([i, t]) => { g += `<line x1="${x(i)}" x2="${x(i)}" y1="${Tp - 14}" y2="${H - B}" stroke="#5C625F" stroke-dasharray="3 4"/><text x="${x(i) + 6}" y="${Tp - 4}" class="lab">${t}</text>`; });
+      const pts = DAU.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+      g += `<polyline points="${pts}" fill="none" stroke="${GREEN}" stroke-width="2" stroke-linejoin="round"/>`;
+      g += `<circle cx="${x(n - 1)}" cy="${y(DAU[n - 1])}" r="4" fill="${GREEN}"/><text x="${x(n - 1) + 8}" y="${y(DAU[n - 1]) + 4}" class="lab">${DAU[n - 1]}</text>`;
+      svg.innerHTML = g;
+    };
+    draw(); chartRO = new ResizeObserver(draw); chartRO.observe(box);
+  }
+  let chartRO = null;
+
+  /* ---------- inbox ---------- */
+  function inbox() {
+    const p = P(), list = p.msgs.filter(m => S.filter === 'all' || m.status === S.filter);
+    const sel = p.msgs.find(m => m.id === S.open) || list[0];
+    const took = p.msgs.filter(m => m.took != null).map(m => m.took);
+    const cnt = k => p.msgs.filter(m => m.status === k).length;
+    const figs = `<dl class="figs" style="margin-top:var(--sp5)"><div><dt>새 문의</dt><dd class="tnum">${cnt('new')}</dd></div><div><dt>이번 주 받은 문의</dt><dd class="tnum">${p.msgs.filter(m => days(m.date, today()) < 7).length}</dd></div><div><dt>답장까지 평균</dt><dd class="tnum">${took.length ? Math.round(took.reduce((a, b) => a + b, 0) / took.length) + '시간' : '—'}</dd></div></dl>`;
+    const items = list.map(m => `<button type="button" class="msg" data-msg="${m.id}" aria-current="${sel && sel.id === m.id}"><span class="m1"><span class="tnum">${m.date}</span><span class="tag ${m.status === 'new' ? 'new' : ''}">${MSG_ST[m.status]}</span><span class="tag">${esc(m.kind)}</span></span><span class="m2">${esc(m.from)}</span><span class="m3">${esc(m.body.split('\n')[0])}</span></button>`).join('');
+    const detail = sel ? `<section class="panel"><div class="panel-h"><h2 class="tnum">${sel.date} · ${esc(sel.from)}</h2><span class="tag ${sel.status === 'new' ? 'new' : ''}">${MSG_ST[sel.status]}</span></div>
+      <p class="body">${esc(sel.body)}</p>
+      <div class="row"><label class="goal">분류<select id="m-kind">${['광고', '제휴', '협업', '기타'].map(k => `<option${k === sel.kind ? ' selected' : ''}>${k}</option>`).join('')}</select></label>
+        <label class="goal">결과<select id="m-res">${['', '성사', '보류', '거절'].map(k => `<option value="${k}"${k === sel.result ? ' selected' : ''}>${k || '—'}</option>`).join('')}</select></label></div>
+      <div class="row"><button type="button" class="btn" id="m-copy">메일 주소 복사</button>${sel.status === 'new' ? '<button type="button" class="btn pri" id="m-replied">답장함으로</button>' : ''}${sel.status !== 'archived' ? '<button type="button" class="btn" id="m-arch">보관</button>' : '<button type="button" class="btn" id="m-back">새 문의로 되돌리기</button>'}</div>
+      <p class="ex" style="margin:0">분류와 결과는 관리자 화면에만 있습니다. 공개 페이지에는 문의 종류를 나열하지 않습니다.</p></section>` : '';
+    return `${exLine()}<h1>${cnt('new') ? `답장할 문의가 ${cnt('new')}건 있습니다.` : '답장할 문의가 없습니다.'}</h1><p class="sub">약속은 2일 안에 답장 (Q18 확정 전).</p>${figs}
+      <div class="pill" role="group" aria-label="보기" style="margin-top:var(--sp6)">${[['new', '새 문의'], ['replied', '답장함'], ['archived', '보관'], ['all', '전체']].map(([k, t]) => `<button type="button" data-filter="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>
+      ${p.msgs.length ? `<div class="ibx"><div class="list">${items || '<p class="empty">이 보기에는 문의가 없습니다.</p>'}</div>${detail}</div>` : '<p class="empty">아직 받은 문의가 없습니다. 메일로 직접 온 문의는 brancher.lab@gmail.com에서 확인합니다.</p>'}`;
+  }
+
+  /* ---------- events ---------- */
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'reset') { const ph = S.phase; S = fresh(); S.phase = ph; save(); view(); toast('예시를 처음 상태로 돌렸습니다'); return; }
+    if (b.dataset.phase) { S.phase = b.dataset.phase; save(); view(); return; }
+    if (b.dataset.period) { S.period = +b.dataset.period; save(); view(); return; }
+    if (b.dataset.filter) { S.filter = b.dataset.filter; save(); view(); return; }
+    if (b.dataset.msg) { S.open = +b.dataset.msg; save(); view(); return; }
+    const p = P(), msg = p.msgs.find(m => m.id === S.open) || p.msgs.filter(m => S.filter === 'all' || m.status === S.filter)[0];
+    if (b.dataset.act) {
+      const a = b.dataset.act;
+      const allMet = hasNums() && met() === CRIT0.length;
+      const T2 = { ship: ['branch 01을 ship합니다.', (p.confirmed ? '' : 'merge 기준을 아직 확정하지 않았습니다. 기준 없이 내놓으면 merge가 감이 됩니다. ') + `${today()}이 출시일로 기록되고, 공개 카드의 스퀘어가 그린이 됩니다. 이름이 공개됩니다.`, p.confirmed ? 'ship' : '그래도 ship'],
+        merge: [allMet ? 'branch 01을 merge합니다.' : `기준 ${CRIT0.length}개 중 ${hasNums() ? met() : 0}개만 넘었습니다.`, allMet ? "기준을 모두 넘었습니다. 공개 카드가 '키우는 중'이 됩니다." : "기준을 다 넘지 않았는데 merge하면 'Merge what works'가 감이 됩니다. 기준을 바꾸려면 목표 값을 먼저 고치세요.", allMet ? 'merge' : '그래도 merge'],
+        close: ['branch 01을 close합니다.', '번호와 기록은 남습니다. 공개 여부는 Q3 결정을 따릅니다.', 'close'] }[a];
+      ask(T2[0], T2[1], T2[2], () => {
+        p.status = { ship: 'shipped', merge: 'merged', close: 'closed' }[a];
+        p.log.push({ d: today(), t: { ship: 'ship — 출시', merge: 'merge — 키우기로', close: 'close — 닫음' }[a] });
+        save(); view(); toast(`branch 01 · ${p.status}`);
+      });
+      return;
+    }
+    if (b.id === 'confirm') { p.confirmed = true; save(); view(); toast('merge 기준을 확정했습니다'); return; }
+    if (b.id === 'copy-md') {
+      const md = `## 검증 기준 (merge 조건)\n출시 후 8주 안에 이 숫자를 넘으면 merge, 못 넘으면 close.\n` + CRIT0.map((c, i) => `- ${c.name}: ${p.goals[i]}${c.unit || '명'} 이상`).join('\n');
+      navigator.clipboard.writeText(md).then(() => toast('branches 기록 양식으로 복사했습니다'), () => toast('복사하지 못했습니다'));
+      return;
+    }
+    if (b.id === 'm-copy' && msg) { navigator.clipboard.writeText(msg.from).then(() => toast('복사했습니다'), () => toast(msg.from)); return; }
+    if (b.id === 'm-replied' && msg) { msg.status = 'replied'; msg.took = msg.took ?? 9; save(); view(); toast('답장함으로 옮겼습니다'); return; }
+    if (b.id === 'm-arch' && msg) { msg.status = 'archived'; save(); view(); toast('보관했습니다'); return; }
+    if (b.id === 'm-back' && msg) { msg.status = 'new'; save(); view(); return; }
+  });
+  el.addEventListener('change', e => {
+    const t = e.target, p = P();
+    if (t.dataset.goal != null) { const v = parseFloat(t.value); if (!isNaN(v) && v >= 0) { p.goals[+t.dataset.goal] = v; save(); const id = t.id; view(); const n = $(id); if (n) n.focus(); } return; }
+    const msg = p.msgs.find(m => m.id === S.open) || p.msgs.filter(m => S.filter === 'all' || m.status === S.filter)[0];
+    if (t.id === 'm-kind' && msg) { msg.kind = t.value; save(); view(); }
+    if (t.id === 'm-res' && msg) { msg.result = t.value; save(); view(); }
+  });
+
+  /* ---------- the branch graph: the logo's own geometry, one branch per number ---------- */
+  let g3 = null;
+  function stopGraph() { if (g3) { g3.stop(); } if (chartRO) { chartRO.disconnect(); chartRO = null; } }
+  function graphData() {
+    const s = P().status;
+    return [{ no: '01', name: '핸드머니', status: s }, { no: '02', name: '다음 가지', status: 'slot' }];
+  }
+  function startGraph(box) {
+    const data = graphData();
+    const n = data.length, STEP = 120, top = 124.92 - (n - 1) * STEP;
+    const stemD = `M236.51,${top}H206.27C199.17,${top},193.41,${top + 5.76},193.41,${top + 12.86}V387.09H223.65C230.75,387.09,236.51,381.33,236.51,374.23Z`;
+    const svgFallback = () => {
+      const vb = `150 ${top - 40} 420 ${387.09 - top + 80}`;
+      let h = `<path d="${stemD}" fill="#fff"/>`;
+      data.forEach((b, i) => {
+        const dy = -i * STEP, tr = `transform="translate(0 ${dy})"`;
+        if (b.status === 'slot') h += `<g ${tr} fill="none" stroke="#858D89" stroke-dasharray="4 5" stroke-width="1.5" vector-effect="non-scaling-stroke"><path d="${BRANCH}"/><path d="${SYM_SQ}"/></g>`;
+        else h += `<g ${tr}><path d="${BRANCH}" fill="#fff"/><path d="${SYM_SQ}" fill="${b.status === 'open' ? 'none' : b.status === 'closed' ? '#5C625F' : GREEN}" ${b.status === 'open' ? 'stroke="#858D89" stroke-width="1.5" vector-effect="non-scaling-stroke"' : ''}/></g>`;
+        h += `<text x="368" y="${175 + dy}" font-size="13" font-weight="600" fill="#fff">branch ${b.no}</text><text x="368" y="${193 + dy}" font-size="13" fill="#A3ABA7">${b.status === 'slot' ? '다음 가지' : esc(b.name) + ' · ' + b.status}</text>`;
+      });
+      box.innerHTML = `<svg viewBox="${vb}" style="position:absolute;inset:0;width:100%;height:100%">${h}</svg>`;
+      g3 = { stop() {} };
+    };
+    if (!T || document.documentElement.dataset.gl !== '1') return svgFallback();
+    const canvas = box.querySelector('canvas'), ann = box.querySelector('svg');
+    let renderer;
+    try { renderer = new T.WebGLRenderer({ canvas, antialias: true }); } catch (e) { return svgFallback(); }
+    renderer.setClearColor('#161917');
+    const scene = new T.Scene();
+    scene.add(new T.AmbientLight(0xffffff, 0.42));
+    const sun = new T.DirectionalLight(0xffffff, 0.72); sun.position.set(-0.45, 0.8, 0.55); scene.add(sun);
+    const cam = new T.PerspectiveCamera(30, 1, 0.05, 200);
+    const world = new T.Group(); scene.add(world);
+    world.add(solid(stemD, ID, WHITE));
+    const edgeMat = new T.LineBasicMaterial({ color: 0x858D89 });
+    data.forEach((b, i) => {
+      const dy = -i * STEP, map = (x, y) => [x, y + dy];
+      if (b.status === 'slot') return;
+      world.add(solid(BRANCH, map, WHITE));
+      if (b.status === 'open') {
+        const geo = new T.ExtrudeGeometry(shapes(SYM_SQ, map), { depth: DEP * K, bevelEnabled: false, curveSegments: 10 });
+        geo.translate(0, 0, -FZ * K);
+        world.add(new T.LineSegments(new T.EdgesGeometry(geo, 30), edgeMat));
+      } else world.add(solid(SYM_SQ, map, b.status === 'closed' ? '#5C625F' : GREEN));
+    });
+    /* floor guidelines, fading out, as on the page */
+    const FL = W3(0, 387.09).y;
+    const pos = [];
+    for (let x = -4; x <= 6.001; x += 0.5) for (let z = -4; z < 3.999; z += 0.5) pos.push(x, 0, z, x, 0, z + 0.5);
+    for (let z = -4; z <= 4.001; z += 0.5) for (let x = -4; x < 5.999; x += 0.5) pos.push(x, 0, z, x + 0.5, 0, z);
+    const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    const gm = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new T.Vector2(0.2, 0) } },
+      vertexShader: 'varying vec2 v; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); v = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: 'uniform vec2 c; varying vec2 v; void main(){ gl_FragColor = vec4(1.0, 1.0, 1.0, 0.3 * (1.0 - smoothstep(0.6, 3.6, distance(v, c)))); }' });
+    const floor = new T.LineSegments(gg, gm); floor.position.y = FL; scene.add(floor);
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tgt = W3(292, (top + 387.09) / 2 + 10, 0), span = (387.09 - top) * K * 1.35;
+    let W = 1, H = 1, yaw = 0.42, pitch = 0.2, drag = null, vel = 0, raf = 0, last = performance.now(), alive = true;
+    const size = () => { W = box.clientWidth; H = box.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(W, H, false); cam.aspect = W / H; };
+    const ro = new ResizeObserver(size); ro.observe(box); size();
+    box.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw, pitch }; box.setPointerCapture(e.pointerId); box.style.cursor = 'grabbing'; });
+    box.addEventListener('pointermove', e => { if (!drag) return; const ny = drag.yaw - (e.clientX - drag.x) * 0.008; vel = ny - yaw; yaw = ny; pitch = clampA(drag.pitch + (e.clientY - drag.y) * 0.004, 0.02, 0.6); });
+    const up = () => { drag = null; box.style.cursor = ''; };
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    const v3 = new T.Vector3();
+    const scr = (x, y, z) => { v3.copy(W3(x, y, z)).project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; };
+    const tick = now => {
+      if (!alive) return;
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!drag && !reduce) { vel *= Math.exp(-dt * 3); yaw += vel + dt * 0.12; }
+      const dist = span / 2 / Math.tan(T.MathUtils.degToRad(15)) * Math.max(1, 0.95 / cam.aspect);
+      cam.position.set(tgt.x + dist * Math.sin(yaw) * Math.cos(pitch), tgt.y + dist * Math.sin(pitch), tgt.z + dist * Math.cos(yaw) * Math.cos(pitch));
+      cam.lookAt(tgt); cam.fov = 30; cam.updateProjectionMatrix();
+      renderer.render(scene, cam);
+      /* 2D labels pinned to the 3D tips */
+      let h = '';
+      data.forEach((b, i) => {
+        const dy = -i * STEP;
+        if (b.status === 'slot') {
+          const C = [[236.51, 293.12], [309.11, 220.51], [278.64, 190.04], [236.51, 232.17]].map(c => scr(c[0], c[1] + dy, 0));
+          const Q = [[301.04, 198.1], [301.04, 144.82], [354.32, 144.82], [354.32, 198.1]].map(c => scr(c[0], c[1] + dy, 0));
+          h += `<polygon class="ln dash" points="${C.map(q => q.map(n => n.toFixed(1)).join(',')).join(' ')}"/><polygon class="ln dash" points="${Q.map(q => q.map(n => n.toFixed(1)).join(',')).join(' ')}"/>`;
+        }
+        const a = scr(354.32, 160 + dy, FZ), x2 = a[0] + 28;
+        h += `<line class="ln" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${x2.toFixed(1)}" y2="${a[1].toFixed(1)}"/>` +
+          `<text x="${(x2 + 6).toFixed(1)}" y="${(a[1] - 2).toFixed(1)}">branch ${b.no}</text>` +
+          `<text class="s" x="${(x2 + 6).toFixed(1)}" y="${(a[1] + 15).toFixed(1)}">${b.status === 'slot' ? '다음 가지 자리' : esc(b.name) + ' · ' + b.status}</text>`;
+      });
+      ann.innerHTML = h;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    g3 = { stop() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); g3 = null; } };
+  }
+
+  /* ---------- routing: #admin, #admin-branch-01, #admin-inbox ---------- */
+  let pubY = 0;
+  function route() {
+    const h = location.hash.slice(1);
+    const on = h === 'admin' || h === 'admin-branch-01' || h === 'admin-inbox';
+    const was = root.classList.contains('admin-on');
+    if (on && !was) pubY = window.scrollY;
+    root.classList.toggle('admin-on', on);
+    document.querySelectorAll('.seg a').forEach(a => a.setAttribute('aria-current', String((a.getAttribute('href') === '#admin') === on)));
+    if (on) {
+      tab = h === 'admin' ? 'main' : h === 'admin-inbox' ? 'inbox' : 'branch';
+      view();
+      window.scrollTo(0, 0);
+    } else {
+      stopGraph();
+      if (was) window.scrollTo(0, pubY);
+    }
+  }
+  window.addEventListener('hashchange', route);
+  route();
 }
 }
 </script>
