@@ -45,6 +45,7 @@
 - **시안 2 (v4.21, 지금 원본):** https://claude.ai/artifact/8u6WQKJ7sbiqVVtanqALk2 — 비공개
 - **시안 3 (2026.12.08):** https://claude.ai/artifact/Hj3ptVZ3jgBkqLwy23j5W8 — 비공개. 즐거움 · 잔가지 · 사업 이야기 없음 → [`channels/web/prototype-c/`](channels/web/prototype-c/README.md). **2 / 3 결정 대기 (Q19)**
 - **시안 4 (2026.12.08, 리뉴얼):** https://claude.ai/artifact/ACDtUtEnSmH71BZoVWjp9j — 비공개. 시안 3 문장 + 새 디자인: 워드마크 b에서 내려온 줄기 하나가 심볼로 끝나는 페이지 → [`channels/web/prototype-d/`](channels/web/prototype-d/README.md). 제외 (2026.12.08, 기존 연출 유지). 기록으로만 둠
+- **시안 5 (2026.12.08, 3D + 2D):** https://claude.ai/artifact/HDHhxktvrgA11ci4MScDWJ — 비공개. 시안 3 문장 + 같은 카메라 연출을 입체로: 로고 원본에 두께를 준 물체, 정면에서는 원본 로고, 끝에서 다시 평면으로 → [`channels/web/prototype-e/`](channels/web/prototype-e/README.md). **3D 허용 결정 대기 (Q21)**
 - **기록:** A안(v4.12) https://claude.ai/artifact/FBwWKj9Jxavz52zkwMe2t5 — '링크가 있는 누구나 볼 수 있음' 상태 · 원본 `channels/web/prototype-a/`
 - **장면 (뜻 이름):** 서명 → 의미 → 방향 → 시도 → 결과 → 성장 → 문의 → 물러남 (약 13화면). 로고 부분 이름은 마지막 장면에서만
 - **카피 확정본:** [`channels/web-copy.md`](channels/web-copy.md)
@@ -63,6 +64,7 @@
 | # | 질문 | 컨설턴트 제안 |
 |---|---|---|
 | Q19 | 웹 시안 2 / 시안 3 | 시안 3 — 12.08 결정과 맞는 쪽 |
+| Q21 | 웹에 3D를 쓰나 (시안 5) | 로고 하나만, 정면은 원본 그대로라는 조건으로 허용 — 휴대폰에서 확인 후 |
 | Q20 | 브랜드 문장 · 슬로건의 'venture' 유지? | 결정 필요 — 사업 이야기 지양과 겹치는 유일한 곳 |
 | Q18 | 웹 문의 장면 문장 | '만드는 사람이 직접 답합니다.' + 답장 기한(숫자 확인) |
 | Q10 | 운영 웹 코드를 어디에 두나 | 이 저장소 `web/` |
