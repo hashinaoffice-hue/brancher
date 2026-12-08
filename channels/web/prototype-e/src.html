@@ -232,7 +232,7 @@ html.static .foot { justify-content: flex-start; }
   </div>
 </section>
 
-<section class="sc p-mid on-green sc-contact" data-s="6" data-a="9.15" data-b="10.1" id="s-contact">
+<section class="sc p-mid on-green sc-contact" data-s="6" data-a="9.0" data-b="10.1" id="s-contact">
   <div class="contact">
     <div>
       <p class="eyebrow">문의</p>
@@ -297,7 +297,7 @@ const WM = ["M156.84,98.65c-3.97-.07-8,.59-11.58,2.3-5.16,2.47-9.32,6.45-12.61,1
 const SYM_FULL = "M309.11,220.51l-30.47-30.47-42.13,42.13v-107.25h-30.24c-7.1,0-12.86,5.76-12.86,12.86v249.31h30.24c7.1,0,12.86-5.76,12.86-12.86v-81.11l72.61-72.61Z";
 const SYM_SQ = "M301.04,198.1v-44.55c0-4.82,3.91-8.73,8.73-8.73h44.55v44.55c0,4.82-3.91,8.73-8.73,8.73h-44.55Z";
 const STEM = "M236.51,124.92H206.27C199.17,124.92,193.41,130.68,193.41,137.78V387.09H223.65C230.75,387.09,236.51,381.33,236.51,374.23Z";
-const BRANCH = "M236.51,232.17L278.64,190.04L309.11,220.51L236.51,293.12Z";
+const BRANCH = "M226.51,242.17L278.64,190.04L309.11,220.51L226.51,303.11Z"; /* runs 10 units into the stem: no seam */
 const WHITE = '#FFFFFF', BLACK = '#0F1110', GREEN = '#4FB88A';
 
 const root = document.documentElement;
@@ -372,7 +372,7 @@ function start3d() {
   const light = new T.Vector3(-0.45, 0.8, 0.55).normalize();
   function mat(hex, side) {
     const m = side ? new T.MeshLambertMaterial({ color: hex }) : new T.MeshBasicMaterial({ color: hex });
-    if (side) m.flatShading = true;
+    if (side) { m.flatShading = true; m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1; } /* front faces win at shared edges */
     return m;
   }
   function solid(d, map, hex, sideHex) {
@@ -384,6 +384,7 @@ function start3d() {
   const canvas = document.getElementById('gl');
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setClearColor(BLACK);
+  renderer.localClippingEnabled = true;
 
   /* scene A: the object */
   const scene = new T.Scene();
@@ -391,11 +392,17 @@ function start3d() {
   const sun = new T.DirectionalLight(0xffffff, 0.72); sun.position.copy(light); scene.add(sun);
   const cam = new T.PerspectiveCamera(30, 1, 0.01, 100);
 
+  const FLOOR = W3(0, 387.09).y;
   const letters = WM.map((d, i) => {
     const m = solid(d, (x, y) => [wmX(x), wmY(y)], i === 8 ? GREEN : WHITE);
     m.material.forEach(mm => { mm.transparent = true; });
-    scene.add(m); return m;
+    const hinge = new T.Group();                 /* back bottom edge: the letter falls away from the viewer */
+    hinge.position.set(0, FLOOR, -FZ * K); m.position.set(0, -FLOOR, FZ * K);
+    hinge.add(m); scene.add(hinge); return hinge;
   });
+  /* b does not fall: it sinks through the floor. Its stem hides inside the symbol's stem, so only the bowl goes down */
+  const floorCut = new T.Plane(new T.Vector3(0, 1, 0), -FLOOR);
+  letters[0].children[0].material.forEach(mm => { mm.clippingPlanes = [floorCut]; });
   const stem = solid(STEM, ID, WHITE); scene.add(stem);
   const branch = solid(BRANCH, ID, WHITE); scene.add(branch);
   const cube = solid(SYM_SQ, ID, GREEN);
@@ -404,8 +411,25 @@ function start3d() {
   cube.position.set(-SQC.x, -SQC.y, 0); cubeHolder.position.copy(SQC); cubeHolder.add(cube);
   cube.material.forEach(m => { m.transparent = true; });
 
-  const grid = new T.GridHelper(12, 24, 0x2A2F2C, 0x1C201E);
-  grid.position.y = W3(0, 387.09).y; grid.material.transparent = true; scene.add(grid);
+  /* floor guidelines: every 50 units, stronger every 250; they fade out away from what the camera looks at */
+  const grid = (() => {
+    const pos = [], maj = [], X0 = -16, X1 = 22, Z0 = -16, Z1 = 16, st = 0.5;
+    /* short pieces: a line that runs behind the camera is dropped whole by some renderers */
+    const isMaj = v => Math.abs(v / 2.5 - Math.round(v / 2.5)) < 1e-6 ? 1 : 0;
+    for (let x = X0; x <= X1 + 1e-6; x += st) for (let z = Z0; z < Z1 - 1e-6; z += st) { pos.push(x, 0, z, x, 0, z + st); maj.push(isMaj(x), isMaj(x)); }
+    for (let z = Z0; z <= Z1 + 1e-6; z += st) for (let x = X0; x < X1 - 1e-6; x += st) { pos.push(x, 0, z, x + st, 0, z); maj.push(isMaj(z), isMaj(z)); }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute('aMajor', new T.Float32BufferAttribute(maj, 1));
+    const m = new T.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: { uCenter: { value: new T.Vector2() }, uOpacity: { value: 0 }, uR0: { value: 1.2 }, uR1: { value: 7.5 } },
+      vertexShader: 'attribute float aMajor; varying float vMajor; varying vec2 vXZ; void main(){ vMajor = aMajor; vec4 w = modelMatrix * vec4(position, 1.0); vXZ = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: 'uniform vec2 uCenter; uniform float uOpacity, uR0, uR1; varying float vMajor; varying vec2 vXZ; void main(){ float f = 1.0 - smoothstep(uR0, uR1, distance(vXZ, uCenter)); gl_FragColor = vec4(1.0, 1.0, 1.0, uOpacity * f * mix(0.42, 1.0, vMajor)); }'
+    });
+    const l = new T.LineSegments(g, m); l.position.y = FLOOR; l.renderOrder = -1; return l;
+  })();
+  scene.add(grid);
 
   /* scene B: the garden inside the green — flat brand leaves hung in depth */
   const gscene = new T.Scene();
@@ -433,7 +457,9 @@ function start3d() {
     const o = new T.Object3D(), half = Math.tan(T.MathUtils.degToRad(25));
     const ex = mobile ? 0.98 : 0.8, ey = mobile ? 0.62 : 0.74;
     LAYERS.forEach((L, li) => {
-      for (let k = 0; k < L.n; k++) {
+      const n = mobile ? Math.round(L.n * 0.45) : L.n;
+      gl[li].count = n;
+      for (let k = 0; k < n; k++) {
         let nx, ny, tries = 0;
         do { nx = rnd() * 2.3 - 1.15; ny = rnd() * 2.3 - 1.15; tries++; }
         while ((mobile ? (ny < 0.42 && Math.abs(nx) < 1.02) : ((nx / ex) ** 2 + (ny / ey) ** 2) < 1 + (rnd() - 0.5) * 0.25) && tries < 60);
@@ -457,20 +483,20 @@ function start3d() {
     { u: 0,    t: [868, 252, 0], w: 1720, h: 640, yaw: 0, pitch: 0, fov: 1.6, x: 0, y: 0.13, my: 0.17 },
     { u: 0.55, t: [868, 252, 0], w: 1720, h: 640, yaw: 0, pitch: 0, fov: 1.6, x: 0, y: 0.13, my: 0.17 },
     { u: 1.55, t: [620, 262, 0], w: 1500, h: 760, yaw: -32, pitch: 14, fov: 38, x: 0.06, y: 0.04, my: 0.14 },
-    { u: 2.25, t: [215, 262, 0], w: 640, h: 560, yaw: -24, pitch: 10, fov: 38, x: 0.2, y: 0, my: 0.2 },
-    { u: 3.05, t: [215, 262, 0], w: 640, h: 560, yaw: -13, pitch: 6, fov: 38, x: 0.2, y: 0, my: 0.2 },
-    { u: 3.6,  t: [215, 190, 0], w: 520, h: 620, yaw: 24, pitch: -16, fov: 48, x: 0.2, y: 0, my: 0.2 },
-    { u: 4.3,  t: [215, 170, 0], w: 520, h: 600, yaw: 30, pitch: -10, fov: 48, x: 0.2, y: 0, my: 0.2 },
-    { u: 4.95, t: [262, 230, 0], w: 470, h: 440, yaw: 30, pitch: 12, fov: 40, x: 0.2, y: 0, my: 0.2 },
-    { u: 5.5,  t: [262, 230, 0], w: 470, h: 440, yaw: 22, pitch: 9, fov: 40, x: 0.2, y: 0, my: 0.2 },
-    { u: 6.0,  t: [274, 262, 0], w: 380, h: 440, yaw: 10, pitch: 5, fov: 30, x: 0, y: -0.1, my: -0.08 },
-    { u: 6.6,  t: [274, 262, 0], w: 380, h: 440, yaw: 5, pitch: 3, fov: 30, x: 0, y: -0.1, my: -0.08 },
+    { u: 2.25, t: [215, 262, 0], w: 640, h: 560, yaw: -24, pitch: 10, fov: 38, x: 0.2, y: 0, my: 0.2, m: 0.7 },
+    { u: 3.05, t: [215, 262, 0], w: 640, h: 560, yaw: -13, pitch: 6, fov: 38, x: 0.2, y: 0, my: 0.2, m: 0.7 },
+    { u: 3.6,  t: [215, 190, 0], w: 520, h: 620, yaw: 24, pitch: -9, fov: 48, x: 0.2, y: 0, my: 0.2, m: 0.7 },
+    { u: 4.3,  t: [215, 170, 0], w: 520, h: 600, yaw: 30, pitch: -5, fov: 48, x: 0.2, y: 0, my: 0.2, m: 0.7 },
+    { u: 4.95, t: [262, 230, 0], w: 470, h: 440, yaw: 30, pitch: 12, fov: 40, x: 0.2, y: 0, my: 0.2, m: 0.7 },
+    { u: 5.5,  t: [262, 230, 0], w: 470, h: 440, yaw: 22, pitch: 9, fov: 40, x: 0.2, y: 0, my: 0.2, m: 0.7 },
+    { u: 6.0,  t: [274, 262, 0], w: 380, h: 440, yaw: 10, pitch: 5, fov: 30, x: 0, y: -0.1, my: -0.08, m: 0.7 },
+    { u: 6.6,  t: [274, 262, 0], w: 380, h: 440, yaw: 5, pitch: 3, fov: 30, x: 0, y: -0.1, my: -0.08, m: 0.7 },
     { u: 7.25, t: [327.68, 171.46, FZ], w: 36, h: 36, fit: 'cover', yaw: 0, pitch: 0, fov: 40, x: 0, y: 0, my: 0 },
     /* inside the green: scene B from 7.25 to 10.15 */
     { u: 10.15, t: [327.68, 171.46, FZ], w: 36, h: 36, fit: 'cover', yaw: 0, pitch: 0, fov: 40, x: 0, y: 0, my: 0 },
-    { u: 10.95, t: [262, 256, 0], w: 720, h: 720, yaw: 36, pitch: 18, fov: 44, x: 0, y: 0.12, my: 0.14 },
-    { u: 11.75, t: [256, 256, 0], w: 780, h: 780, yaw: 0, pitch: 0, fov: 1.6, x: 0, y: 0.12, my: 0.14 },
-    { u: 99,   t: [256, 256, 0], w: 780, h: 780, yaw: 0, pitch: 0, fov: 1.6, x: 0, y: 0.12, my: 0.14 }
+    { u: 10.95, t: [262, 256, 0], w: 720, h: 720, yaw: 36, pitch: 18, fov: 44, x: 0, y: 0.12, my: 0.14, m: 0.7 },
+    { u: 11.75, t: [256, 256, 0], w: 780, h: 780, yaw: 0, pitch: 0, fov: 1.6, x: 0, y: 0.12, my: 0.14, m: 0.7 },
+    { u: 99,   t: [256, 256, 0], w: 780, h: 780, yaw: 0, pitch: 0, fov: 1.6, x: 0, y: 0.12, my: 0.14, m: 0.7 }
   ];
   const GREEN_IN = 7.25, GREEN_OUT = 10.15, U_END = 12.4;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -498,10 +524,11 @@ function start3d() {
     let i = 0; while (i < KF.length - 2 && u > KF[i + 1].u) i++;
     const a = KF[i], b = KF[i + 1], t = ease(ramp(u, a.u, b.u));
     const L = k => lerp(a[k], b[k], t);
+    const mk = mobile ? lerp(a.m ?? 1, b.m ?? 1, t) : 1;
     const ay = mobile ? (a.my ?? a.y) : a.y, by = mobile ? (b.my ?? b.y) : b.y;
     return {
       t: [lerp(a.t[0], b.t[0], t), lerp(a.t[1], b.t[1], t), lerp(a.t[2], b.t[2], t)],
-      w: L('w'), h: L('h'), yaw: L('yaw'), pitch: L('pitch'), fov: L('fov'),
+      w: L('w') * mk, h: L('h') * mk, yaw: L('yaw'), pitch: L('pitch'), fov: L('fov'),
       x: mobile ? 0 : L('x'), y: lerp(ay, by, t), cover: (a.fit === 'cover' && b.fit === 'cover') || (t > 0.5 ? b.fit : a.fit) === 'cover'
     };
   }
@@ -519,6 +546,7 @@ function start3d() {
     cam.fov = fov; cam.near = Math.max(0.002, dist * 0.02); cam.far = dist * 40 + 50;
     cam.setViewOffset(W, H, -p.x * W, p.y * H, W, H);
     cam.updateProjectionMatrix();
+    p.tgt = tgt;
     return p;
   }
 
@@ -526,15 +554,20 @@ function start3d() {
   const t0 = performance.now();
   function setLetters(u, now) {
     const intro = clamp((now - t0) / 1100, 0, 1);
-    letters.forEach((m, i) => {
+    letters.forEach((h, i) => {
       const inA = clamp((intro * 1.5 - i * 0.055) / 0.45, 0, 1);
-      let sink, start;
-      if (i === 0) { start = 1.6; sink = ease(ramp(u, start, start + 0.6)); }
-      else { start = 0.68 + (8 - i) * 0.075; sink = ease(ramp(u, start, start + 0.5)); }
-      m.position.set(0, (1 - inA) * -0.12 - sink * 0.6, -sink * 7);
-      const a = ease(inA) * (1 - ramp(u, start + 0.15, start + (i === 0 ? 0.6 : 0.5)));
-      m.material.forEach(mm => { mm.opacity = a; });
-      m.visible = a > 0.002;
+      const start = i === 0 ? 1.62 : 0.7 + (8 - i) * 0.07, len = i === 0 ? 0.5 : 0.42;
+      const fall = ramp(u, start, start + len);
+      if (i === 0) {
+        h.rotation.x = 0;
+        h.children[0].position.y = -FLOOR + (1 - ease(inA)) * -0.12 - ease(fall) * 2.7;
+      } else {
+        h.rotation.x = -Math.PI / 2 * (fall * fall);     /* gathers speed like a real fall, lands without bounce */
+        h.children[0].position.y = -FLOOR + (1 - ease(inA)) * -0.12;
+      }
+      const a = i === 0 ? ease(inA) * (fall < 1 ? 1 : 0) : ease(inA) * (1 - ramp(u, start + len * 0.8, start + len + 0.25));
+      h.children[0].material.forEach(mm => { mm.opacity = a; mm.depthWrite = a > 0.98; });
+      h.visible = a > 0.002;
     });
     stem.visible = u >= 1.6;
   }
@@ -648,7 +681,7 @@ function start3d() {
       gcam.position.set(ptr.sx * 0.08, -ptr.sy * 0.05, -k * 1.6); gcam.lookAt(ptr.sx * 0.08, -ptr.sy * 0.05, -k * 1.6 - 1);
       gl.forEach((m, i) => {
         const inn = ramp(u, GREEN_IN + 0.08 + i * 0.13, GREEN_IN + 0.3 + i * 0.13);
-        const outt = ramp(u, 8.78 + (3 - i) * 0.09, 8.98 + (3 - i) * 0.09);
+        const outt = ramp(u, 8.66 + (3 - i) * 0.07, 8.86 + (3 - i) * 0.07);
         m.material.opacity = ease(inn) * (1 - ease(outt));
         m.visible = m.material.opacity > 0.002;
       });
@@ -658,8 +691,12 @@ function start3d() {
       renderer.setClearColor(BLACK);
       const p = place(u);
       setLetters(u, now); setBranch(u); setCube(u);
-      grid.material.opacity = clamp((p.pitch - 2) / 8, 0, 1) * 0.7; /* floor only from above */
-      grid.visible = grid.material.opacity > 0.01;
+      /* the floor shows only when the camera is above it and not looking along it */
+      const lift = cam.position.y - FLOOR, run = Math.hypot(cam.position.x - p.tgt.x, cam.position.z - p.tgt.z);
+      const elev = Math.atan2(lift, run) * 180 / Math.PI;
+      grid.material.uniforms.uOpacity.value = clamp((elev - 1.5) / 6, 0, 1) * 0.42;
+      grid.material.uniforms.uCenter.value.set(p.tgt.x, p.tgt.z);
+      grid.visible = grid.material.uniforms.uOpacity.value > 0.005;
       renderer.render(scene, cam);
       drawAnn(u);
     }
