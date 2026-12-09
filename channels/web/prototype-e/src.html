@@ -241,6 +241,37 @@ td a:hover { text-decoration: underline; }
 .btn.pri { background: var(--green); color: var(--on-green); box-shadow: none; }
 .btn:disabled { opacity: 0.38; cursor: default; }
 .row { display: flex; flex-wrap: wrap; gap: var(--sp2); align-items: center; }
+.btn.sm { min-height: 36px; font-size: 14px; }
+.stack { display: grid; gap: var(--sp5); align-content: start; }
+.stack.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wk td.memo { width: 38%; }
+.def { margin: 0; font-size: 13px; color: var(--dim); }
+.dim { color: var(--dim); }
+.spark { position: relative; height: 72px; }
+.spark svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.spark text { font: 12px var(--font); fill: var(--dim); font-feature-settings: "tnum"; }
+.days { display: grid; }
+.wk { border-top: 1px solid var(--line); }
+.wk summary { display: flex; flex-wrap: wrap; gap: 2px var(--sp5); align-items: baseline; padding: var(--sp3) 0; cursor: pointer; list-style: none; font-size: 15px; color: var(--body); }
+.wk summary::-webkit-details-marker { display: none; }
+.wk-d { width: 8.5em; color: var(--fg); font-weight: 600; }
+.wk-d::before { content: '▸'; display: inline-block; width: 1.1em; color: var(--dim); transition: transform 150ms; }
+.wk[open] .wk-d::before { transform: rotate(90deg); }
+.wk-n { color: var(--dim); font-size: 14px; }
+.wk table { font-size: 14px; }
+.wk td { padding: var(--sp2) var(--sp3) var(--sp2) 0; }
+.wk .memo { color: var(--body); }
+.wk td:first-child { white-space: nowrap; }
+.wk tr.hl td { background: rgba(255,255,255,0.07); }
+.wk .row { padding: var(--sp2) 0 var(--sp4); }
+.cal-w { display: flex; gap: 6px; }
+.cal-d { display: grid; grid-template-rows: repeat(7, 16px); gap: 3px; font-size: 11px; line-height: 16px; color: var(--dim); }
+.cal { display: grid; grid-template-rows: repeat(7, 16px); grid-auto-flow: column; grid-auto-columns: 16px; gap: 3px; }
+.cal i, .cal button { width: 16px; height: 16px; padding: 0; border: 0; border-radius: 3px 0 3px 0; }
+.cal button { cursor: pointer; }
+.cal .l1 { background: #2F3532; } .cal .l2 { background: #4A504D; } .cal .l3 { background: #7A827E; } .cal .l4 { background: #C4CBC7; }
+.cal .re { box-shadow: 0 0 0 1.5px var(--fg); }
+
 .chart { position: relative; height: 260px; }
 .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .chart text { font: 13px var(--font); fill: var(--dim); font-feature-settings: "tnum"; }
@@ -273,6 +304,7 @@ select { font: inherit; font-size: 15px; height: 40px; padding: 0 var(--sp3); co
 @media (max-width: 900px) {
   .c7, .c5, .c6, .c4, .c8 { grid-column: span 12; }
   .ibx { grid-template-columns: minmax(0, 1fr); }
+  .stack.two { grid-template-columns: minmax(0, 1fr); }
   .ad-ctl { margin-left: 0; }
 }
 @media (max-width: 600px) {
@@ -281,6 +313,8 @@ select { font: inherit; font-size: 15px; height: 40px; padding: 0 var(--sp3); co
   .figs dd { font-size: 20px; }
   .hide-s { display: none; }
   .bar { grid-template-columns: 7em minmax(0, 1fr) 3em; }
+  .wk summary { gap: 2px var(--sp3); font-size: 14px; }
+  .wk-d { width: 7.4em; }
   table { font-size: 14px; }
 }
 </style>
@@ -844,30 +878,68 @@ function startAdmin() {
   const days = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
   const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return dstr(d); };
 
-  const LAUNCH = '2026.12.01', EX_TODAY = '2026.12.31';
+  const LAUNCH = '2026.12.01', EX_TODAY = '2027.01.29';
   const PERIOD = {
-    7: { v: 412, prev: 349, go: 58, src: [['인스타 바이오', 264], ['인스타 스토리', 74], ['검색', 37], ['직접', 37]] },
-    30: { v: 1630, prev: 1410, go: 221, src: [['인스타 바이오', 1010], ['인스타 스토리', 310], ['검색', 160], ['직접', 150]] },
-    90: { v: 3880, prev: 2950, go: 402, src: [['인스타 바이오', 2400], ['인스타 스토리', 700], ['검색', 420], ['직접', 360]] }
+    7: { v: 436, prev: 391, go: 63, src: [['인스타 바이오', 270], ['인스타 스토리', 82], ['검색', 44], ['직접', 40]] },
+    30: { v: 1780, prev: 1630, go: 251, src: [['인스타 바이오', 1090], ['인스타 스토리', 330], ['검색', 190], ['직접', 170]] },
+    all: { v: 3410, prev: 0, go: 472, src: [['인스타 바이오', 2100], ['인스타 스토리', 640], ['검색', 350], ['직접', 320]] }
   };
+  const PERIOD_T = { 7: '7일', 30: '30일', all: '전체' };
   const REACH = [['처음', 100], ['의미', 86], ['방향', 78], ['시도', 71], ['결과', 64], ['성장', 55], ['문의', 41], ['끝', 33]];
-  const DAU = [44, 39, 31, 28, 26, 25, 27, 24, 23, 25, 26, 24, 27, 28, 26, 29, 30, 28, 31, 32, 30, 33, 34, 33, 35, 36, 34, 37, 36, 38, 39];
-  const MARKS = [[0, '출시'], [17, '인스타 게시물 007']];
   const B_SRC = [['인스타 바이오', 46], ['포트폴리오 바로가기', 22], ['검색', 18], ['직접', 14]];
-  const NUMS = { wau: 142, wauPrev: 128, mau: 286, d1: 41, d7: 24, d30: 17, err: 0.3, p95: 420 };
-  const CRIT0 = [{ k: 'd1', name: 'D1 리텐션', goal: 35, unit: '%' }, { k: 'd30', name: 'D30 리텐션', goal: 20, unit: '%' }, { k: 'mau', name: 'MAU', goal: 300, unit: '' }];
+
+  /* example days: one row per day, the way the collector stores them (the day closes at midnight KST, fetched next morning) */
+  const N_DAYS = days(LAUNCH, EX_TODAY) + 1, LAST = N_DAYS - 1;
+  const NOTE = { 0: '출시', 17: '인스타 게시물 007', 23: '분석 도구 수집 지연 — 다음 날 다시 받음', 38: '업데이트 1.1 · 오류 1.4%, 당일 수정', 45: '인스타 게시물 011' };
+  const MARKS = [[0, '출시', '출시'], [17, '게시물 007', '007'], [38, '업데이트 1.1', '1.1'], [45, '게시물 011', '011']];
+  const DAYS = (() => {
+    let seed = 20261201; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const BOOST = { 17: 22, 18: 9, 45: 14, 46: 6 }, r = k => k === 0 ? 1 : 0.44 * Math.pow(k, -0.28);
+    const D = [];
+    for (let i = 0; i < N_DAYS; i++) {
+      const wd = parseD(addDays(LAUNCH, i)).getDay();
+      const sign = Math.round((6 + 34 * Math.exp(-i / 3) + (BOOST[i] || 0)) * (wd === 0 || wd === 6 ? 0.8 : 1) * (0.82 + 0.36 * rnd()));
+      const q = i >= 38 ? 1.16 : 1, ret = {};
+      [1, 7, 30].forEach(L => { ret[L] = Math.round(sign * Math.min(1, q * r(L) * (0.86 + 0.28 * rnd()))); });
+      D.push({ d: addDays(LAUNCH, i), sign, q, ret, note: NOTE[i] || '', refetch: i === 23 });
+    }
+    D.forEach((x, i) => {
+      let d = 0, w = 0, m = 0;
+      for (let j = 0; j <= i; j++) { const k = i - j, c = D[j]; d += c.sign * c.q * r(k); w += k < 7 ? c.sign : c.sign * Math.min(1, c.q * r(k) * 2.1); m += k < 30 ? c.sign : c.sign * Math.min(1, c.q * r(k) * 3.6); }
+      x.dau = Math.round(d * (0.93 + 0.14 * rnd())); x.wau = Math.round(w); x.mau = Math.round(m);
+      x.err = i === 38 ? 1.4 : Math.round((0.2 + 0.3 * rnd()) * 10) / 10;
+    });
+    return D;
+  })();
+  /* criteria: a definition, a denominator, a goal. No deadline: the record decides */
+  const CRIT0 = [
+    { k: 'd1', name: 'D1 리텐션', goal: 35, unit: '%', def: '가입 다음 날 기록 1건 이상', base: '최근 4주 가입자' },
+    { k: 'd30', name: 'D30 리텐션', goal: 20, unit: '%', def: '가입 30일 뒤 그날 기록 1건 이상', base: '30일이 지난 최근 4주 가입자' },
+    { k: 'mau', name: 'MAU', goal: 300, unit: '', def: '최근 30일 동안 기록 1건 이상 한 사람', base: '' }
+  ];
+  const MIN_N = 100, COH = 28;
+  const valAt = (k, t) => {
+    if (!/^d\d+$/.test(k)) return { v: DAYS[t][k], n: null };
+    const L = +k.slice(1), hi = t - L, lo = Math.max(0, hi - COH + 1);
+    if (hi < 0) return null;
+    let n = 0, q = 0; for (let j = lo; j <= hi; j++) { n += DAYS[j].sign; q += DAYS[j].ret[L]; }
+    return { v: Math.round(q / n * 1000) / 10, n };
+  };
+  const SER = {}; ['d1', 'd7', 'd30', 'mau'].forEach(k => { SER[k] = DAYS.map((_, t) => valAt(k, t)); });
+  const fmtV = (c, x) => x ? (c.unit === '%' ? x.v.toFixed(1) + '%' : fmt(x.v)) : '—';
+  const fmtG = (c, g) => c.unit === '%' ? g + '%' : fmt(g) + '명';
   const MSGS0 = [
-    { id: 1, date: '2026.12.29', from: 'partner@example.com', kind: '광고', status: 'new', result: '', body: '안녕하세요. 인스타 게시물 광고 단가와 진행 방식을 여쭙고 싶습니다.\n가능한 일정도 함께 알려주시면 감사하겠습니다.' },
-    { id: 2, date: '2026.12.27', from: 'maker@example.com', kind: '협업', status: 'new', result: '', body: '1인 개발을 하고 있습니다. 서로의 서비스를 소개하는 협업이 가능한지 궁금합니다.' },
-    { id: 3, date: '2026.12.20', from: 'hello@example.com', kind: '기타', status: 'replied', result: '', body: '다음 서비스는 언제쯤 나오나요? 소식 기다리겠습니다.', took: 6 },
-    { id: 4, date: '2026.12.11', from: 'biz@example.com', kind: '제휴', status: 'archived', result: '보류', body: '제휴 제안서를 보내드립니다. 검토 부탁드립니다.', took: 12 }
+    { id: 1, date: '2027.01.28', from: 'partner@example.com', kind: '광고', status: 'new', result: '', body: '안녕하세요. 인스타 게시물 광고 단가와 진행 방식을 여쭙고 싶습니다.\n가능한 일정도 함께 알려주시면 감사하겠습니다.' },
+    { id: 2, date: '2027.01.26', from: 'maker@example.com', kind: '협업', status: 'new', result: '', body: '1인 개발을 하고 있습니다. 서로의 서비스를 소개하는 협업이 가능한지 궁금합니다.' },
+    { id: 3, date: '2027.01.19', from: 'hello@example.com', kind: '기타', status: 'replied', result: '', body: '다음 서비스는 언제쯤 나오나요? 소식 기다리겠습니다.', took: 6 },
+    { id: 4, date: '2027.01.10', from: 'biz@example.com', kind: '제휴', status: 'archived', result: '보류', body: '제휴 제안서를 보내드립니다. 검토 부탁드립니다.', took: 12 }
   ];
   const ST_WORD = { open: 'open', shipped: 'shipped', merged: 'merged', closed: 'closed' };
   const ST_KO = { open: '만드는 중', shipped: '출시', merged: '키우는 중', closed: '종료' };
   const MSG_ST = { new: '새 문의', replied: '답장함', archived: '보관' };
 
   /* one viewer's state; example only */
-  const KEY = 'brancher-admin-e1';
+  const KEY = 'brancher-admin-e2';
   const fresh = () => ({
     phase: 'after', period: 7, filter: 'new', open: 1,
     now: { status: 'open', log: [], goals: CRIT0.map(c => c.goal), confirmed: false, msgs: [] },
@@ -879,9 +951,11 @@ function startAdmin() {
   const P = () => S[S.phase];
   const today = () => S.phase === 'after' ? EX_TODAY : dstr(new Date());
   const hasNums = () => S.phase === 'after' && P().status !== 'open';
-  const cur = k => NUMS[k];
-  const met = () => CRIT0.filter((c, i) => cur(c.k) >= P().goals[i]).length;
-  const deadline = () => addDays(LAUNCH, 56);
+  const cur = k => SER[k][LAST];
+  const okAt = (c, g, t) => { const x = SER[c.k][t]; return !!x && (x.n == null || x.n >= MIN_N) && x.v >= g; };
+  const met = () => CRIT0.filter((c, i) => okAt(c, P().goals[i], LAST)).length;
+  const streak = (c, g) => { let n = 0; for (let t = LAST; t >= 0 && okAt(c, g, t); t--) n++; return n; };
+  const firstOk = (c, g) => SER[c.k].findIndex((_, t) => okAt(c, g, t));
 
   /* ---------- shell ---------- */
   const el = $('admin');
@@ -916,11 +990,11 @@ function startAdmin() {
     stopGraph();
     $('ad-view').innerHTML = tab === 'main' ? main() : tab === 'branch' ? branch() : inbox();
     if (tab === 'main') startGraph($('graph'));
-    if (tab === 'branch' && hasNums()) drawChart();
+    if (tab === 'branch' && hasNums()) drawCharts();
   }
 
   const exLine = () => S.phase === 'after'
-    ? `<p class="ex">예시 데이터 · 출시 30일째(${EX_TODAY})를 가정한 화면입니다. 운영에서는 분석 도구에서 숫자를 가져옵니다.</p>`
+    ? `<p class="ex">예시 데이터 · 출시 ${N_DAYS}일째(${EX_TODAY})를 가정한 화면입니다. 운영에서는 하루치를 다음 날 아침 분석 도구에서 받아 쌓습니다.</p>`
     : `<p class="ex">지금의 사실만 보입니다. 숫자는 운영 v0에서 분석 스크립트를 심은 날부터 쌓입니다.</p>`;
   const statusChip = s => `<span class="st"><i class="sq ${s === 'open' ? 'line' : s === 'closed' ? 'gray' : ''}"></i>${ST_WORD[s]}</span>`;
   const bars = (rows, hiFirst, unit) => {
@@ -933,24 +1007,26 @@ function startAdmin() {
     const s = P().status;
     if (S.phase === 'now') {
       if (s === 'open') return P().confirmed
-        ? ['branch 01의 merge 기준을 정했습니다. 출시를 기다립니다.', '기준은 출시 후 8주 동안 이 화면에서 매일 확인합니다.']
+        ? ['branch 01의 merge 기준을 정했습니다. 출시를 기다립니다.', '출시한 날부터 숫자가 하루 한 줄씩 쌓입니다. 기한은 두지 않습니다.']
         : ['출시 전에 branch 01의 merge 기준을 정하세요.', '기준을 출시 전에 적어야 merge가 감이 아니라 원칙이 됩니다.'];
     }
     if (s === 'open') return ['branch 01은 아직 open입니다.', '출시하면 이 화면에 숫자가 쌓입니다.'];
     if (s === 'merged') return ['branch 01을 키우고 있습니다.', `merge ${P().log.filter(l => l.t.startsWith('merge')).map(l => l.d).pop() || ''} · 기준 ${CRIT0.length}개 중 ${met()}개 달성`];
     if (s === 'closed') return ['branch 01을 닫았습니다. 기록은 남겨 둡니다.', '번호는 다시 쓰지 않습니다.'];
-    const miss = CRIT0.map((c, i) => ({ c, g: P().goals[i] })).filter(x => cur(x.c.k) < x.g);
-    const left = days(today(), deadline());
-    return [`branch 01은 merge 기준 ${CRIT0.length}개 중 ${met()}개를 넘었습니다.`,
-      miss.length ? miss.map(x => `${x.c.name} ${fmt(cur(x.c.k))}${x.c.unit} · 목표 ${fmt(x.g)}${x.c.unit}`).join(' / ') + ` · 기한까지 ${left}일` : `기한까지 ${left}일. merge할 수 있습니다.`];
+    const rows = CRIT0.map((c, i) => { const g = P().goals[i]; return { c, g, x: cur(c.k), ok: okAt(c, g, LAST), st: streak(c, g) }; });
+    const miss = rows.filter(r => !r.ok), ok = rows.filter(r => r.ok);
+    const okT = ok.map(r => `${r.c.name} ${r.st}일째`).join(' · ');
+    return [`branch 01은 merge 기준 ${CRIT0.length}개 중 ${ok.length}개를 넘었습니다.`,
+      miss.length ? miss.map(r => `${r.c.name} ${fmtV(r.c, r.x)} · 목표 ${fmtG(r.c, r.g)}${r.x && r.x.n != null ? ` (n ${fmt(r.x.n)})` : ''}`).join(' / ') + (okT ? `. 기준 이상 이어지는 것: ${okT}.` : '.')
+        : `모두 기준 이상 이어지는 중: ${okT}. merge할 수 있습니다.`];
   }
   function main() {
     const [h, sub] = headline(), p = P(), pr = PERIOD[S.period], after = S.phase === 'after';
-    const ch = after ? Math.round((pr.v / pr.prev - 1) * 100) : 0;
+    const ch = after && pr.prev ? Math.round((pr.v / pr.prev - 1) * 100) : 0;
     const newN = p.msgs.filter(m => m.status === 'new').length;
     const lastShip = p.log.filter(l => l.t.startsWith('ship')).map(l => l.d).pop();
     const tiles = after ? `
-      <div class="tile"><dt>포트폴리오 방문자</dt><dd class="tnum">${fmt(pr.v)}<span class="d"><span class="up">+${ch}%</span> 지난 ${S.period}일 대비</span></dd></div>
+      <div class="tile"><dt>포트폴리오 방문자</dt><dd class="tnum">${fmt(pr.v)}<span class="d">${pr.prev ? `<span class="up">+${ch}%</span> 지난 ${S.period}일 대비` : '집계 시작부터'}</span></dd></div>
       <div class="tile"><dt>바로가기 클릭</dt><dd class="tnum">${fmt(pr.go)}<span class="d">방문자의 ${(pr.go / pr.v * 100).toFixed(1)}%가 서비스로</span></dd></div>
       <div class="tile"><dt>새 문의</dt><dd class="tnum">${newN}<span class="d"><a href="#admin-inbox" style="color:inherit">inbox 열기</a></span></dd></div>
       <div class="tile"><dt>가지</dt><dd class="tnum">${1}<span class="d">${['open', 'shipped', 'merged', 'closed'].map(k => `${k} ${p.status === k ? 1 : 0}`).join(' · ')}</span></dd></div>
@@ -962,23 +1038,23 @@ function startAdmin() {
       <div class="tile"><dt>가지</dt><dd class="tnum">1<span class="d">open 1 · shipped 0</span></dd></div>
       <div class="tile"><dt>시작</dt><dd class="tnum">2026.10<span class="d">운영 1인</span></dd></div>`;
     const s = p.status, nums = hasNums();
-    const wch = Math.round((NUMS.wau / NUMS.wauPrev - 1) * 100);
+    const L = DAYS[LAST], wch = Math.round((L.wau / DAYS[LAST - 7].wau - 1) * 100);
     const row = `<tr><td><a href="#admin-branch-01">branch 01 ▸ 핸드머니</a></td><td>${statusChip(s)}</td>
-      <td class="num">${nums ? DAU[DAU.length - 1] : '—'}</td><td class="num">${nums ? NUMS.wau : '—'}</td><td class="num">${nums ? NUMS.mau : '—'}</td>
-      <td class="num hide-s">${nums ? `<span class="up">+${wch}%</span>` : '—'}</td>
-      <td><span class="mini" aria-label="기준 ${met()}/${CRIT0.length}">${CRIT0.map((c, i) => `<i class="${nums && cur(c.k) >= p.goals[i] ? 'ok' : ''}"></i>`).join('')}</span></td>
-      <td class="num hide-s">${s === 'shipped' && after ? days(today(), deadline()) + '일' : s === 'open' ? (p.confirmed ? '출시 후 8주' : '기준 미정') : '—'}</td></tr>`;
+      <td class="num">${nums ? L.dau : '—'}</td><td class="num">${nums ? L.wau : '—'}</td><td class="num">${nums ? L.mau : '—'}</td>
+      <td class="num hide-s">${nums ? `<span class="up">${wch >= 0 ? '+' : ''}${wch}%</span>` : '—'}</td>
+      <td><span class="mini" aria-label="기준 ${met()}/${CRIT0.length}">${CRIT0.map((c, i) => `<i class="${nums && okAt(c, p.goals[i], LAST) ? 'ok' : ''}"></i>`).join('')}</span></td>
+      <td class="num hide-s">${after && s !== 'open' ? N_DAYS + '일' : s === 'open' ? (p.confirmed ? '출시부터' : '기준 미정') : '—'}</td></tr>`;
     return `${exLine()}<h1>${esc(h)}</h1><p class="sub">${esc(sub)}</p>
     <div class="ad-grid">
       <section class="panel c7" aria-label="가지 그래프">
         <div class="graph" id="graph"><canvas></canvas><svg></svg></div>
         <div class="legend"><span><i class="sq"></i>shipped · merged</span><span><i class="sq line"></i>open</span><span><i class="sq gray"></i>closed</span><span>점선 = 다음 가지 자리 · 끌어서 돌려 보기</span></div>
       </section>
-      <section class="panel c5"><div class="panel-h"><h2>brancher</h2>${after ? `<div class="pill" role="group" aria-label="기간">${[7, 30, 90].map(n => `<button type="button" data-period="${n}" aria-pressed="${S.period === n}">${n}일</button>`).join('')}</div>` : ''}</div><dl class="tiles">${tiles}</dl></section>
+      <section class="panel c5"><div class="panel-h"><h2>brancher</h2>${after ? `<div class="pill" role="group" aria-label="기간">${[7, 30, 'all'].map(n => `<button type="button" data-period="${n}" aria-pressed="${S.period === n}">${PERIOD_T[n]}</button>`).join('')}</div>` : ''}</div><dl class="tiles">${tiles}</dl></section>
       <section class="panel c12"><div class="panel-h"><h2>가지</h2><span class="note">DAU · WAU · MAU는 핵심 행동 1번 이상 한 사용자 (핸드머니 = 기록 1건)</span></div>
-        <div class="tw"><table><thead><tr><th>가지</th><th>상태</th><th class="num">DAU</th><th class="num">WAU</th><th class="num">MAU</th><th class="num hide-s">WAU 지난주 대비</th><th>merge 기준</th><th class="num hide-s">기한</th></tr></thead>
+        <div class="tw"><table><thead><tr><th>가지</th><th>상태</th><th class="num">DAU</th><th class="num">WAU</th><th class="num">MAU</th><th class="num hide-s">WAU 지난주 대비</th><th>merge 기준</th><th class="num hide-s">쌓인 날</th></tr></thead>
         <tbody>${row}<tr><td style="color:var(--dim)">잔가지</td><td colspan="7" style="color:var(--dim)">아직 없음 · 첫 잔가지를 다듬는 중</td></tr></tbody></table></div></section>
-      ${after ? `<section class="panel c6"><div class="panel-h"><h2>포트폴리오 유입</h2><span class="note tnum">지난 ${S.period}일 · 첫 방문 경로</span></div>${bars(pr.src, true)}</section>
+      ${after ? `<section class="panel c6"><div class="panel-h"><h2>포트폴리오 유입</h2><span class="note tnum">${S.period === 'all' ? '집계 시작부터' : `지난 ${S.period}일`} · 첫 방문 경로</span></div>${bars(pr.src, true)}</section>
       <section class="panel c6"><div class="panel-h"><h2>장면 도달</h2><span class="note">방문자 중 그 장면까지 본 비율</span></div>${bars(REACH, false, '%')}</section>` : `
       <section class="panel c12"><div class="panel-h"><h2>다음 할 일</h2></div><ol class="log" style="list-style:decimal;padding-left:1.2em">
         <li style="display:list-item">branch 01 merge 기준 확정 — <a href="#admin-branch-01" style="color:var(--fg)">branch 01에서 정하기</a></li>
@@ -992,9 +1068,13 @@ function startAdmin() {
     const p = P(), s = p.status, nums = hasNums(), after = S.phase === 'after';
     const can = { ship: s === 'open', merge: s === 'shipped', close: s !== 'closed' };
     const crit = CRIT0.map((c, i) => {
-      const g = p.goals[i], v = cur(c.k), ok = nums && v >= g, max = Math.max(g, v) * 1.25;
-      return `<div class="cr"><div class="cr-h"><b>${c.name}</b><span>${nums ? `지금 ${fmt(v)}${c.unit} · ` : ''}목표 ${fmt(g)}${c.unit}${nums ? (ok ? ' · 달성' : ` · ${fmt(g - v)}${c.unit === '%' ? '%p' : '명'} 남음`) : ''}</span></div>
-        ${nums ? `<div class="meter" role="img" aria-label="${c.name} ${v}${c.unit}, 목표 ${g}${c.unit}"><b class="${ok ? 'ok' : ''}" style="width:${(v / max * 100).toFixed(1)}%"></b><i style="left:${(g / max * 100).toFixed(1)}%"></i></div>` : ''}
+      const g = p.goals[i], x = cur(c.k), ok = nums && okAt(c, g, LAST), low = x && x.n != null && x.n < MIN_N;
+      const st = nums ? streak(c, g) : 0, f = nums ? firstOk(c, g) : -1, gap = x ? g - x.v : 0;
+      const state = !nums ? '' : !x ? ' · 아직 잴 수 없음' : low ? ' · 표본 적음' : ok ? ` · ${st}일째 기준 이상` : ` · ${c.unit === '%' ? gap.toFixed(1) + '%p' : fmt(Math.ceil(gap)) + '명'} 남음`;
+      const since = f < 0 ? '아직 기준을 넘은 날이 없습니다.' : st ? `처음 넘은 날 ${DAYS[f].d}${st < LAST - f + 1 ? ` · 한 번 내려갔다가 ${DAYS[LAST - st + 1].d}부터 다시` : ''}` : `처음 넘은 날 ${DAYS[f].d} · 지금은 기준 아래`;
+      return `<div class="cr"><div class="cr-h"><b>${c.name}</b><span>${nums ? `지금 ${fmtV(c, x)}${x && x.n != null ? ` · n ${fmt(x.n)}` : ''} · ` : ''}목표 ${fmtG(c, g)}${state}</span></div>
+        <p class="def">${c.def}${c.base ? ' · ' + c.base : ''}</p>
+        ${nums ? `<div class="spark" data-k="${c.k}" data-i="${i}" role="img" aria-label="${c.name} ${N_DAYS}일 추이, 목표 ${fmtG(c, g)}"><svg></svg></div><p class="def">${since}</p>` : ''}
         <label class="goal">목표<input type="number" inputmode="decimal" min="0" id="goal-${c.k}" data-goal="${i}" value="${g}">${c.unit || '명'}</label></div>`;
     }).join('');
     const logRows = p.log.slice().reverse().map(l => `<li><time>${l.d}</time><i class="sq ${l.t.startsWith('close') ? 'gray' : l.t.startsWith('open') ? 'line' : ''}"></i><span>${esc(l.t)}</span></li>`).join('') +
@@ -1006,41 +1086,101 @@ function startAdmin() {
       <button type="button" class="btn" data-act="close" ${can.close ? '' : 'disabled'}>close</button>
     </div>
     <div class="ad-grid">
-      <section class="panel c7"><div class="panel-h"><h2>merge 기준</h2><span class="note tnum">${after && s !== 'open' ? `출시 후 8주 · ${deadline()}까지` : '출시 후 8주 안에'}${p.confirmed ? ' · 확정' : ' · 제안'}</span></div>
+      <section class="panel c7"><div class="panel-h"><h2>merge 기준</h2><span class="note">기한 없음 · ${p.confirmed ? '확정' : '제안'}</span></div>
         <div class="crit">${crit}</div>
         <div class="row">${p.confirmed ? '' : '<button type="button" class="btn pri" id="confirm">기준 확정</button>'}<button type="button" class="btn" id="copy-md">기록 양식으로 복사</button></div>
-        <p class="ex" style="margin:0">리텐션을 하나 이상 넣습니다. 사용자 수는 홍보로 올릴 수 있지만 돌아오는 사람은 못 올립니다.</p></section>
-      <section class="panel c5"><div class="panel-h"><h2>지금 숫자</h2><span class="note">${nums ? `${today()} 기준` : '출시 후부터'}</span></div>
-        <dl class="figs">${[['DAU', nums ? DAU[DAU.length - 1] : '—'], ['WAU', nums ? NUMS.wau : '—'], ['MAU', nums ? NUMS.mau : '—'], ['D1', nums ? NUMS.d1 + '%' : '—'], ['D7', nums ? NUMS.d7 + '%' : '—'], ['D30', nums ? NUMS.d30 + '%' : '—'], ['DAU/MAU', nums ? Math.round(DAU[DAU.length - 1] / NUMS.mau * 100) + '%' : '—'], ['오류', nums ? NUMS.err + '%' : '—'], ['응답 p95', nums ? NUMS.p95 + 'ms' : '—']]
+        <p class="ex" style="margin:0">리텐션을 하나 이상 넣습니다. 사용자 수는 홍보로 올릴 수 있지만 돌아오는 사람은 못 올립니다. 비율은 n ${MIN_N} 이상일 때만 판단합니다${nums ? ' — 점선은 n이 모자란 날' : ''}.</p></section>
+      <div class="stack c5">
+      <section class="panel"><div class="panel-h"><h2>지금 숫자</h2><span class="note">${nums ? `${today()} 하루치` : '출시한 날부터'}</span></div>
+        <dl class="figs">${(() => { const L = DAYS[LAST], pc = k => fmtV({ unit: '%' }, cur(k)); return [['DAU', nums ? L.dau : '—'], ['WAU', nums ? L.wau : '—'], ['MAU', nums ? L.mau : '—'], ['D1', nums ? pc('d1') : '—'], ['D7', nums ? pc('d7') : '—'], ['D30', nums ? pc('d30') : '—'], ['DAU/MAU', nums ? Math.round(L.dau / L.mau * 100) + '%' : '—'], ['오류', nums ? L.err.toFixed(1) + '%' : '—'], ['응답 p95', nums ? '420ms' : '—']]; })()
           .map(([k, v]) => `<div><dt>${k}</dt><dd class="tnum">${v}</dd></div>`).join('')}</dl></section>
-      ${nums ? `<section class="panel c12"><div class="panel-h"><h2 class="tnum">DAU, ${LAUNCH.slice(5)}–${today().slice(5)}</h2><span class="note">어제보다 늘었는지가 아니라 바닥이 올라오는지를 봅니다</span></div><div class="chart" id="chart"><svg></svg></div></section>
-      <section class="panel c4"><div class="panel-h"><h2>유입</h2><span class="note">신규 사용자의 첫 경로</span></div>${bars(B_SRC, true, '%')}</section>` : ''}
-      <section class="panel ${nums ? 'c4' : 'c6'}"><div class="panel-h"><h2>기록</h2><span class="note">번호와 기록은 지우지 않습니다</span></div><ol class="log">${logRows}</ol></section>
-      <section class="panel ${nums ? 'c4' : 'c6'}"><div class="panel-h"><h2>등록 정보</h2><span class="note">공개 페이지 카드가 됩니다</span></div>
+      <section class="panel"><div class="panel-h"><h2>수집</h2><span class="note">${nums ? '숫자를 믿을 수 있는가' : '출시 전에 심을 것'}</span></div>${collect(nums)}</section>
+      </div>
+      ${nums ? `<section class="panel c12"><div class="panel-h"><h2 class="tnum">DAU · ${LAUNCH}–${today()}</h2><span class="note">흐린 선은 하루, 그린 선은 7일 평균. 바닥이 올라오는지를 봅니다</span></div><div class="chart" id="chart"><svg></svg></div></section>
+      <section class="panel c8"><div class="panel-h"><h2>하루 기록</h2><span class="note">하루 한 줄 · 주마다 접힘 · 최근이 위</span></div><div class="days">${dayLog()}</div></section>` : ''}
+      <div class="stack ${nums ? 'c4' : 'c12 two'}">
+      ${nums ? `<section class="panel"><div class="panel-h"><h2>유입</h2><span class="note">신규 사용자의 첫 경로</span></div>${bars(B_SRC, true, '%')}</section>` : ''}
+      <section class="panel"><div class="panel-h"><h2>상태 기록</h2><span class="note">번호와 기록은 지우지 않습니다</span></div><ol class="log">${logRows}</ol></section>
+      <section class="panel"><div class="panel-h"><h2>등록 정보</h2><span class="note">공개 페이지 카드가 됩니다</span></div>
         <dl class="kv"><dt>한 줄</dt><dd>계획·기록·검토 자산관리 앱</dd><dt>핵심 행동</dt><dd>기록 1건 작성</dd><dt>공개 이름</dt><dd>${s === 'open' ? '출시할 때 공개 · 지금 카드: 출시 준비 중' : '핸드머니'}</dd><dt>공개 카드</dt><dd>${ST_KO[s]}${s === 'shipped' || s === 'merged' ? ' · 그린 스퀘어' : ' · 회색 스퀘어'}</dd></dl></section>
+      </div>
     </div>`;
   }
-  function drawChart() {
-    const box = $('chart'); if (!box) return;
-    const svg = box.querySelector('svg');
-    const draw = () => {
-      const W = box.clientWidth, H = box.clientHeight, L = 36, R = 44, Tp = 28, B = 26;
-      const max = Math.ceil(Math.max(...DAU) / 10) * 10, n = DAU.length;
-      const x = i => L + i / (n - 1) * (W - L - R), y = v => Tp + (1 - v / max) * (H - Tp - B);
-      let g = '';
-      for (let v = 0; v <= max; v += 10) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2A2F2C"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
-      const step = W < 520 ? 10 : 5;
-      for (let i = 0; i < n; i += step) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${addDays(LAUNCH, i).slice(5)}</text>`;
-      MARKS.forEach(([i, t]) => { g += `<line x1="${x(i)}" x2="${x(i)}" y1="${Tp - 14}" y2="${H - B}" stroke="#5C625F" stroke-dasharray="3 4"/><text x="${x(i) + 6}" y="${Tp - 4}" class="lab">${t}</text>`; });
-      const pts = DAU.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-      g += `<polyline points="${pts}" fill="none" stroke="${GREEN}" stroke-width="2" stroke-linejoin="round"/>`;
-      g += `<circle cx="${x(n - 1)}" cy="${y(DAU[n - 1])}" r="4" fill="${GREEN}"/><text x="${x(n - 1) + 8}" y="${y(DAU[n - 1]) + 4}" class="lab">${DAU[n - 1]}</text>`;
-      svg.innerHTML = g;
-    };
-    draw(); chartRO = new ResizeObserver(draw); chartRO.observe(box);
-  }
   let chartRO = null;
-
+  const DOW = '일월화수목금토';
+  function dayLog() {
+    const wk = [];
+    DAYS.forEach((d, i) => { if (!wk.length || parseD(d.d).getDay() === 1) wk.push([]); wk[wk.length - 1].push(i); });
+    return wk.map((w, wi) => ({ w, wi })).reverse().map(({ w, wi }, n) => {
+      const ds = w.map(i => DAYS[i]), a = ds[0], b = ds[ds.length - 1];
+      const avg = Math.round(ds.reduce((t, d) => t + d.dau, 0) / ds.length), sg = ds.reduce((t, d) => t + d.sign, 0), notes = ds.filter(d => d.note).length;
+      const rows = w.slice().reverse().map(i => { const d = DAYS[i]; return `<tr id="day-${i}"><td class="tnum">${d.d.slice(5)} <span class="dim">${DOW[parseD(d.d).getDay()]}</span></td><td class="num">${d.dau}</td><td class="num">${d.sign}</td><td class="num">${i < LAST ? `${d.ret[1]}<span class="dim"> / ${d.sign}</span>` : '<span class="dim">내일 확정</span>'}</td><td class="num hide-s">${d.err.toFixed(1)}%</td><td class="memo">${d.refetch ? '<span class="tag">다시 받음</span> ' : ''}${esc(d.note.replace(/^분석 도구 수집 지연 — 다음 날 다시 받음$/, '분석 도구 수집 지연'))}</td></tr>`; }).join('');
+      return `<details class="wk" data-wk="${wi}"${n === 0 ? ' open' : ''}><summary><span class="wk-d tnum">${a.d.slice(5)}–${b.d.slice(5)}</span><span class="tnum">DAU 평균 ${avg}</span><span class="tnum">신규 ${sg}</span>${notes ? `<span class="wk-n">메모 ${notes}</span>` : ''}</summary>
+        <div class="tw"><table><thead><tr><th>날짜</th><th class="num">DAU</th><th class="num">신규</th><th class="num"><span class="hide-s">다음 날 </span>돌아옴</th><th class="num hide-s">오류</th><th>메모</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div class="row"><button type="button" class="btn sm" data-copywk="${wi}">이 주를 마크다운으로</button></div></details>`;
+    }).join('');
+  }
+  function collect(nums) {
+    if (!nums) return `<dl class="kv"><dt>이벤트</dt><dd>signup · core_action(기록 1건) · error</dd><dt>빼는 것</dt><dd>만든 사람의 기기 · 테스트 계정 — 첫날부터</dd><dt>하루의 기준</dt><dd>한국 시간 자정. 다음 날 아침에 확정</dd><dt>싣지 않는 것</dt><dd>금액 · 계좌 · 메모 같은 입력값</dd></dl>
+      <p class="ex" style="margin:0">출시 전에 심고, 내 기기로 하루 써 보고 숫자가 맞는지 확인합니다.</p>`;
+    const sorted = DAYS.map(d => d.dau).sort((x, y) => x - y), qt = p => sorted[Math.floor(p * (sorted.length - 1))];
+    const lv = v => v <= qt(0.25) ? 1 : v <= qt(0.5) ? 2 : v <= qt(0.75) ? 3 : 4;
+    const lead = (parseD(LAUNCH).getDay() + 6) % 7;
+    const cells = '<i></i>'.repeat(lead) + DAYS.map((d, i) => `<button type="button" class="l${lv(d.dau)}${d.refetch ? ' re' : ''}" data-day="${i}" title="${d.d} · DAU ${d.dau}${d.note ? ' · ' + esc(d.note) : ''}" aria-label="${d.d} DAU ${d.dau}"></button>`).join('');
+    const re = DAYS.filter(d => d.refetch);
+    return `<div class="cal-w"><div class="cal-d" aria-hidden="true"><span>월</span><span></span><span>수</span><span></span><span>금</span><span></span><span></span></div><div class="cal">${cells}</div></div>
+      <p class="def">칸 하나가 하루. 진할수록 DAU가 많은 날. 테두리는 다시 받은 날. 누르면 그날 기록으로.</p>
+      <dl class="kv"><dt>쌓인 날</dt><dd class="tnum">${N_DAYS}일 · 빠진 날 0</dd><dt>마지막 확정</dt><dd class="tnum">${EX_TODAY} 하루치 · 다음 날 06:00</dd><dt>다시 받은 날</dt><dd class="tnum">${re.length ? re.map(d => d.d.slice(5)).join(', ') + ' · 수치 바뀜 없음' : '없음'}</dd><dt>빼는 것</dt><dd>만든 사람 기기 2 · 테스트 계정 3</dd><dt>정의 바뀐 날</dt><dd>없음</dd></dl>`;
+  }
+  function drawCharts() {
+    const box = $('chart');
+    const draw = () => {
+      if (box) drawDau(box);
+      el.querySelectorAll('.spark').forEach(drawSpark);
+    };
+    draw(); chartRO = new ResizeObserver(draw);
+    if (box) chartRO.observe(box);
+    el.querySelectorAll('.spark').forEach(s => chartRO.observe(s));
+  }
+  function drawDau(box) {
+    const svg = box.querySelector('svg'), dau = DAYS.map(d => d.dau);
+    const avg = dau.map((_, i) => i < 6 ? null : dau.slice(i - 6, i + 1).reduce((a, b) => a + b, 0) / 7);
+    const W = box.clientWidth, H = box.clientHeight, L = 36, R = 44, Tp = 40, B = 26, narrow = W < 520;
+    const max = Math.ceil(Math.max(...dau) / 20) * 20, n = dau.length;
+    const x = i => L + i / (n - 1) * (W - L - R), y = v => Tp + (1 - v / max) * (H - Tp - B);
+    let g = '';
+    for (let v = 0; v <= max; v += 20) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2A2F2C"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    const step = narrow ? 14 : 7;
+    for (let i = 0; i < n; i += step) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${addDays(LAUNCH, i).slice(5)}</text>`;
+    MARKS.forEach(([i, t, sh], k) => { const ty = Tp - 6 - (k % 2) * 16; g += `<line x1="${x(i)}" x2="${x(i)}" y1="${ty + 4}" y2="${H - B}" stroke="#5C625F" stroke-dasharray="3 4"/><text x="${x(i) + 5}" y="${ty}" class="lab">${narrow ? sh : t}</text>`; });
+    g += `<polyline points="${dau.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="#5C625F" stroke-width="1.5" stroke-linejoin="round"/>`;
+    g += `<polyline points="${avg.map((v, i) => v == null ? '' : `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ').trim()}" fill="none" stroke="${GREEN}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const la = avg[n - 1];
+    g += `<circle cx="${x(n - 1)}" cy="${y(la)}" r="4" fill="${GREEN}"/><text x="${x(n - 1) + 8}" y="${y(la) + 4}" class="lab">${Math.round(la)}</text>`;
+    svg.innerHTML = g;
+  }
+  function drawSpark(box) {
+    const c = CRIT0[+box.dataset.i], g = P().goals[+box.dataset.i], ser = SER[c.k], svg = box.querySelector('svg');
+    const W = box.clientWidth, H = box.clientHeight, L = 0, R = 52, Tp = 6, B = 18;
+    const vals = ser.filter(Boolean).map(s => s.v).concat(g);
+    let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.15 || 1; lo -= pad; hi += pad;
+    const x = i => L + i / LAST * (W - L - R), y = v => Tp + (1 - (v - lo) / (hi - lo)) * (H - Tp - B);
+    let o = `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="#FFFFFF" stroke-opacity="0.55" stroke-dasharray="2 4"/><text x="${W - R + 8}" y="${y(g) + 4}">목표 ${c.unit === '%' ? g + '%' : fmt(g)}</text>`;
+    let seg = [], low = null;
+    const flush = () => { if (seg.length > 1) o += `<polyline points="${seg.join(' ')}" fill="none" stroke="#C4CBC7" stroke-width="1.5" stroke-linejoin="round"${low ? ' stroke-dasharray="2 3" stroke-opacity="0.6"' : ''}/>`; };
+    ser.forEach((s, i) => {
+      if (!s) return;
+      const l = s.n != null && s.n < MIN_N, pt = `${x(i).toFixed(1)},${y(s.v).toFixed(1)}`;
+      if (low !== null && l !== low) { seg.push(pt); flush(); seg = [seg[seg.length - 1]]; } else seg.push(pt);
+      low = l;
+    });
+    flush();
+    const last = ser[LAST], ok = okAt(c, g, LAST);
+    if (last) o += `<rect x="${x(LAST) - 4}" y="${y(last.v) - 4}" width="8" height="8" rx="1.5" fill="${ok ? GREEN : '#8A928E'}"/>`;
+    const firstI = ser.findIndex(Boolean);
+    o += `<text x="${x(firstI)}" y="${H - 2}">${DAYS[firstI].d.slice(5)}</text><text x="${W - R}" y="${H - 2}" text-anchor="end">${EX_TODAY.slice(5)}</text>`;
+    svg.innerHTML = o;
+  }
   /* ---------- inbox ---------- */
   function inbox() {
     const p = P(), list = p.msgs.filter(m => S.filter === 'all' || m.status === S.filter);
@@ -1065,7 +1205,7 @@ function startAdmin() {
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'reset') { const ph = S.phase; S = fresh(); S.phase = ph; save(); view(); toast('예시를 처음 상태로 돌렸습니다'); return; }
     if (b.dataset.phase) { S.phase = b.dataset.phase; save(); view(); return; }
-    if (b.dataset.period) { S.period = +b.dataset.period; save(); view(); return; }
+    if (b.dataset.period) { S.period = b.dataset.period === 'all' ? 'all' : +b.dataset.period; save(); view(); return; }
     if (b.dataset.filter) { S.filter = b.dataset.filter; save(); view(); return; }
     if (b.dataset.msg) { S.open = +b.dataset.msg; save(); view(); return; }
     const p = P(), msg = p.msgs.find(m => m.id === S.open) || p.msgs.filter(m => S.filter === 'all' || m.status === S.filter)[0];
@@ -1084,8 +1224,22 @@ function startAdmin() {
     }
     if (b.id === 'confirm') { p.confirmed = true; save(); view(); toast('merge 기준을 확정했습니다'); return; }
     if (b.id === 'copy-md') {
-      const md = `## 검증 기준 (merge 조건)\n출시 후 8주 안에 이 숫자를 넘으면 merge, 못 넘으면 close.\n` + CRIT0.map((c, i) => `- ${c.name}: ${p.goals[i]}${c.unit || '명'} 이상`).join('\n');
+      const md = `## 지표 정의\n| 지표 | 정의 | 분모 |\n|---|---|---|\n` + CRIT0.map(c => `| ${c.name} | ${c.def} | ${c.base || '—'} |`).join('\n') +
+        `\n\n## 검증 기준 (merge 조건)\n기한은 두지 않는다. 기준을 넘은 상태가 이어지는지를 쌓인 기록으로 본다. 비율은 n ${MIN_N} 이상일 때만 판단한다.\n` + CRIT0.map((c, i) => `- ${c.name}: ${fmtG(c, p.goals[i])} 이상`).join('\n');
       navigator.clipboard.writeText(md).then(() => toast('branches 기록 양식으로 복사했습니다'), () => toast('복사하지 못했습니다'));
+      return;
+    }
+    if (b.dataset.copywk != null) {
+      const w = []; DAYS.forEach((d, i) => { if (!w.length || parseD(d.d).getDay() === 1) w.push([]); w[w.length - 1].push(i); });
+      const md = `| 날짜 | DAU | 신규 | 다음 날 돌아옴 | 오류 | 메모 |\n|---|---|---|---|---|---|\n` + w[+b.dataset.copywk].map(i => { const d = DAYS[i]; return `| ${d.d} | ${d.dau} | ${d.sign} | ${i < LAST ? d.ret[1] + ' / ' + d.sign : '—'} | ${d.err.toFixed(1)}% | ${d.note} |`; }).join('\n');
+      navigator.clipboard.writeText(md).then(() => toast('이 주의 기록을 복사했습니다'), () => toast('복사하지 못했습니다'));
+      return;
+    }
+    if (b.dataset.day != null) {
+      const row = $('day-' + b.dataset.day); if (!row) return;
+      row.closest('details').open = true;
+      row.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      row.classList.add('hl'); setTimeout(() => row.classList.remove('hl'), 1600);
       return;
     }
     if (b.id === 'm-copy' && msg) { navigator.clipboard.writeText(msg.from).then(() => toast('복사했습니다'), () => toast(msg.from)); return; }
