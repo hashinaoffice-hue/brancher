@@ -1,11 +1,15 @@
 """Build the web prototype into one self-contained HTML page.
 
 Embeds Pretendard (brand/fonts) as woff2, subset to the characters the page uses.
+If the page has a /* BRANCH_DOCS */ placeholder, injects each branch record
+(branches/branch-NN-*.md) and the shared metric definitions (channels/web.md,
+'## 숫자의 정의') so the admin shows the files themselves, not a copy.
 usage: python3 tools/build-web-prototype.py channels/web/prototype/src.html <out.html>
 needs: pip install fonttools brotli
 """
 import base64
 import io
+import json
 import pathlib
 import sys
 
@@ -16,6 +20,17 @@ root = pathlib.Path(__file__).resolve().parent.parent
 src_path, out_path = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 src = src_path.read_text(encoding='utf-8')
 assert '/* FONTS */' in src, 'source needs a /* FONTS */ placeholder'
+
+if '/* BRANCH_DOCS */' in src:
+    branches = {}
+    for p in sorted((root / 'branches').glob('branch-[0-9][0-9]-*.md')):
+        branches[p.name[7:9]] = {'path': f'branches/{p.name}', 'md': p.read_text(encoding='utf-8')}
+    web = (root / 'channels' / 'web.md').read_text(encoding='utf-8')
+    a = web.index('## 숫자의 정의')
+    b = web.find('\n## ', a + 3)
+    common = {'path': 'channels/web.md', 'md': web[a:b if b > 0 else None].strip()}
+    docs = json.dumps({'branches': branches, 'common': common}, ensure_ascii=False).replace('</', '<\\/')
+    src = src.replace('/* BRANCH_DOCS */', f'const BRANCH_DOCS = {docs};')
 
 chars = set(src) | {chr(c) for c in range(0x20, 0x7F)} | set('·▸—→')
 text = ''.join(sorted(c for c in chars if ord(c) >= 0x20))

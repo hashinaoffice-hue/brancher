@@ -242,6 +242,31 @@ td a:hover { text-decoration: underline; }
 .btn:disabled { opacity: 0.38; cursor: default; }
 .row { display: flex; flex-wrap: wrap; gap: var(--sp2); align-items: center; }
 .btn.sm { min-height: 36px; font-size: 14px; }
+.help { display: inline-grid; place-items: center; width: 32px; height: 32px; margin-left: var(--sp3); vertical-align: 0.2em; padding: 0; border: 0; border-radius: var(--r-s) 0 var(--r-s) 0; background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); font: 600 16px/1 var(--font); letter-spacing: 0; cursor: pointer; }
+.help:hover { color: var(--fg); box-shadow: inset 0 0 0 1px var(--dim); }
+.sheet { position: fixed; inset: 0; z-index: 40; display: flex; justify-content: flex-end; background: rgba(15,17,16,0.72); }
+.sheet-in { width: min(600px, 100%); height: 100%; overflow-y: auto; background: var(--surface); box-shadow: inset 1px 0 0 var(--line); padding: var(--sp5); display: grid; grid-auto-rows: max-content; gap: var(--sp4); align-content: start; animation: sheet-in 200ms ease-out; }
+@keyframes sheet-in { from { transform: translateX(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sheet-in { animation: none; } }
+.sheet .pill { justify-self: start; }
+.sheet-h { display: flex; justify-content: space-between; align-items: center; gap: var(--sp3); }
+.sheet-h h2 { font-size: 18px; letter-spacing: -0.01em; }
+.md { display: grid; gap: var(--sp3); color: var(--body); font-size: 15px; }
+.md h3 { color: var(--fg); font-size: 17px; margin-top: var(--sp4); }
+.md h3:first-child { margin-top: 0; }
+.md h4 { color: var(--fg); font-size: 15px; margin-top: var(--sp3); }
+.md ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.md p, .md h3, .md h4 { margin-bottom: 0; }
+.md p { margin: 0; }
+.md td { overflow-wrap: anywhere; }
+.md td:first-child { min-width: 5.5em; }
+.md b { color: var(--fg); }
+.md em { font-style: normal; color: var(--dim); }
+.md code, #sheet-src code { font-size: 13px; padding: 1px 5px; background: var(--bg); border-radius: 3px 0 3px 0; color: var(--fg); }
+.md table { font-size: 14px; }
+.md td { vertical-align: top; color: var(--body); }
+.md td:first-child { color: var(--fg); font-weight: 600; }
+.md blockquote { margin: 0; padding-left: var(--sp3); box-shadow: inset 2px 0 0 var(--line); }
 .stack { display: grid; gap: var(--sp5); align-content: start; }
 .stack.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .wk td.memo { width: 38%; }
@@ -871,6 +896,25 @@ function startAdmin() {
   const $ = id => document.getElementById(id);
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => Number(n).toLocaleString('ko-KR');
+  const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<em>$1</em>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+  const mdHtml = md => {
+    const L = md.split('\n'); let h = '', i = 0, m;
+    const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+    while (i < L.length) {
+      const l = L[i];
+      if (!l.trim()) { i++; continue; }
+      if ((m = /^(#{1,4})\s+(.*)/.exec(l))) { const n = Math.min(4, m[1].length + 1); h += `<h${n}>${inl(m[2])}</h${n}>`; i++; continue; }
+      if (/^\|/.test(l) && /^\|[\s|:-]+\|$/.test((L[i + 1] || '').trim())) {
+        const hd = cells(l); let rows = ''; i += 2;
+        while (i < L.length && /^\|/.test(L[i])) { rows += `<tr>${cells(L[i]).map(c => `<td>${inl(c)}</td>`).join('')}</tr>`; i++; }
+        h += `<div class="tw"><table><thead><tr>${hd.map(c => `<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`; continue;
+      }
+      if (/^[-*]\s/.test(l)) { let li = ''; while (i < L.length && /^[-*]\s/.test(L[i])) { li += `<li>${inl(L[i].slice(2))}</li>`; i++; } h += `<ul>${li}</ul>`; continue; }
+      if (/^>/.test(l)) { let q = ''; while (i < L.length && /^>/.test(L[i])) { q += inl(L[i].replace(/^>\s?/, '')) + ' '; i++; } h += `<blockquote>${q}</blockquote>`; continue; }
+      let p = ''; while (i < L.length && L[i].trim() && !/^(#|\||[-*]\s|>)/.test(L[i])) { p += inl(L[i]) + ' '; i++; } h += `<p>${p}</p>`;
+    }
+    return h;
+  };
   const clampA = (v, a, b) => Math.min(b, Math.max(a, v));
   const pad = n => String(n).padStart(2, '0');
   const dstr = d => `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
@@ -886,6 +930,15 @@ function startAdmin() {
   };
   const PERIOD_T = { 7: '7일', 30: '30일', all: '전체' };
   const REACH = [['처음', 100], ['의미', 86], ['방향', 78], ['시도', 71], ['결과', 64], ['성장', 55], ['문의', 41], ['끝', 33]];
+  /* each branch's own rules live in branches/branch-NN-이름.md; the build injects them (and web.md '숫자의 정의') here */
+  /* BRANCH_DOCS */
+  const DOCS = typeof BRANCH_DOCS !== 'undefined' ? BRANCH_DOCS : { branches: {}, common: null };
+  const DOC1 = DOCS.branches['01'] || null;
+  const mdCells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+  const isSep = l => /^\|[\s|:-]+\|$/.test((l || '').trim());
+  const mdSections = md => { const out = []; let cur = { h: '', body: [] }; md.split('\n').forEach(l => { if (/^## /.test(l)) { out.push(cur); cur = { h: l.slice(3).trim(), body: [] }; } else cur.body.push(l); }); out.push(cur); return out; };
+  const mdTables = md => { const L = md.split('\n'), T = []; for (let i = 0; i < L.length; i++) { if (/^\|/.test(L[i]) && isSep(L[i + 1])) { const t = { head: mdCells(L[i]), rows: [] }; i += 2; while (i < L.length && /^\|/.test(L[i])) t.rows.push(mdCells(L[i++])); T.push(t); i--; } } return T; };
+  const docSec = h => DOC1 ? mdSections(DOC1.md).find(x => x.h === h) : null;
   const B_SRC = [['인스타 바이오', 46], ['포트폴리오 바로가기', 22], ['검색', 18], ['직접', 14]];
 
   /* example days: one row per day, the way the collector stores them (the day closes at midnight KST, fetched next morning) */
@@ -917,6 +970,20 @@ function startAdmin() {
     { k: 'd30', name: 'D30 리텐션', goal: 20, unit: '%', def: '가입 30일 뒤 그날 기록 1건 이상', base: '30일이 지난 최근 4주 가입자' },
     { k: 'mau', name: 'MAU', goal: 300, unit: '', def: '최근 30일 동안 기록 1건 이상 한 사람', base: '' }
   ];
+  const CORE = { action: '기록 1건 작성' };
+  const secRules = docSec('이 가지의 기준');
+  if (secRules) mdTables(secRules.body.join('\n')).forEach(t => {
+    const ix = n => t.head.indexOf(n);
+    if (ix('항목') === 0) { const r = t.rows.find(r => r[0] === '핵심 행동'); if (r) CORE.action = r[1].replace(/\*[^*]+\*/g, '').trim(); }
+    if (ix('지표') >= 0 && ix('목표') >= 0) t.rows.forEach(r => {
+      const c = CRIT0.find(c => c.name === r[ix('지표')]); if (!c) return;
+      if (ix('뜻') >= 0) c.def = r[ix('뜻')];
+      if (ix('분모') >= 0) c.base = r[ix('분모')] === '—' ? '' : r[ix('분모')];
+      const g = parseFloat(r[ix('목표')]); if (!isNaN(g)) c.goal = g;
+    });
+  });
+  const secChg = docSec('정의 바뀐 날');
+  const CHANGES = secChg ? (mdTables(secChg.body.join('\n'))[0] || { rows: [] }).rows.filter(r => /^\d{4}\.\d{2}\.\d{2}$/.test(r[0])) : [];
   const MIN_N = 100, COH = 28;
   const valAt = (k, t) => {
     if (!/^d\d+$/.test(k)) return { v: DAYS[t][k], n: null };
@@ -971,6 +1038,12 @@ function startAdmin() {
     </div>
     <div id="ad-view"></div>
   </div>
+  <div class="sheet" id="sheet" hidden><div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="sheet-t">
+    <div class="sheet-h"><h2 id="sheet-t">branch 01 ▸ 핸드머니 · 기준</h2><button type="button" class="btn sm" id="sheet-x">닫기</button></div>
+    <div class="pill" role="group" aria-label="기준 범위"><button type="button" data-doc="branch">이 가지만</button><button type="button" data-doc="common">모든 가지 공통</button></div>
+    <div class="md" id="sheet-b"></div>
+    <p class="ex" id="sheet-src" style="margin:0"></p>
+  </div></div>
   <div class="dlg" id="dlg" hidden><div class="dlg-in" role="dialog" aria-modal="true" aria-labelledby="dlg-t"><h2 id="dlg-t"></h2><p id="dlg-p"></p><div class="row"><button type="button" class="btn pri" id="dlg-ok"></button><button type="button" class="btn" id="dlg-no">취소</button></div></div></div>
   <div class="toast" id="toast" hidden></div>`;
   let toastT;
@@ -980,6 +1053,20 @@ function startAdmin() {
   $('dlg-no').onclick = () => { $('dlg').hidden = true; };
   $('dlg-ok').onclick = () => { $('dlg').hidden = true; if (dlgDo) dlgDo(); };
   $('dlg').addEventListener('keydown', e => { if (e.key === 'Escape') $('dlg').hidden = true; });
+  let sheetDoc = 'branch';
+  const sheetBody = () => {
+    const d = sheetDoc === 'branch' ? DOC1 : DOCS.common;
+    el.querySelectorAll('[data-doc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.doc === sheetDoc)));
+    if (!d) { $('sheet-b').innerHTML = '<p class="empty">원본 파일을 읽지 못했습니다. 빌드한 페이지에서 열어 주세요.</p>'; $('sheet-src').textContent = ''; return; }
+    const md = sheetDoc === 'branch' ? mdSections(d.md).filter(x => x.h === '이 가지의 기준' || x.h === '정의 바뀐 날').map(x => `## ${x.h}\n${x.body.join('\n')}`).join('\n') : d.md;
+    $('sheet-b').innerHTML = mdHtml(md);
+    $('sheet-src').innerHTML = `원본 <code>${esc(d.path)}</code> · 파일을 고치면 다음 빌드부터 이 창과 merge 기준 칸에 함께 반영됩니다.`;
+    $('sheet').querySelector('.sheet-in').scrollTop = 0;
+  };
+  const openSheet = () => { sheetBody(); $('sheet').hidden = false; $('sheet-x').focus(); };
+  const closeSheet = () => { $('sheet').hidden = true; const h = $('help'); if (h) h.focus(); };
+  $('sheet').addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+  $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
 
   let tab = 'main';
   function view() {
@@ -1051,7 +1138,7 @@ function startAdmin() {
         <div class="legend"><span><i class="sq"></i>shipped · merged</span><span><i class="sq line"></i>open</span><span><i class="sq gray"></i>closed</span><span>점선 = 다음 가지 자리 · 끌어서 돌려 보기</span></div>
       </section>
       <section class="panel c5"><div class="panel-h"><h2>brancher</h2>${after ? `<div class="pill" role="group" aria-label="기간">${[7, 30, 'all'].map(n => `<button type="button" data-period="${n}" aria-pressed="${S.period === n}">${PERIOD_T[n]}</button>`).join('')}</div>` : ''}</div><dl class="tiles">${tiles}</dl></section>
-      <section class="panel c12"><div class="panel-h"><h2>가지</h2><span class="note">DAU · WAU · MAU는 핵심 행동 1번 이상 한 사용자 (핸드머니 = 기록 1건)</span></div>
+      <section class="panel c12"><div class="panel-h"><h2>가지</h2><span class="note">DAU · WAU · MAU는 핵심 행동 1번 이상 한 사용자 (핸드머니 = ${esc(CORE.action)})</span></div>
         <div class="tw"><table><thead><tr><th>가지</th><th>상태</th><th class="num">DAU</th><th class="num">WAU</th><th class="num">MAU</th><th class="num hide-s">WAU 지난주 대비</th><th>merge 기준</th><th class="num hide-s">쌓인 날</th></tr></thead>
         <tbody>${row}<tr><td style="color:var(--dim)">잔가지</td><td colspan="7" style="color:var(--dim)">아직 없음 · 첫 잔가지를 다듬는 중</td></tr></tbody></table></div></section>
       ${after ? `<section class="panel c6"><div class="panel-h"><h2>포트폴리오 유입</h2><span class="note tnum">${S.period === 'all' ? '집계 시작부터' : `지난 ${S.period}일`} · 첫 방문 경로</span></div>${bars(pr.src, true)}</section>
@@ -1079,7 +1166,7 @@ function startAdmin() {
     }).join('');
     const logRows = p.log.slice().reverse().map(l => `<li><time>${l.d}</time><i class="sq ${l.t.startsWith('close') ? 'gray' : l.t.startsWith('open') ? 'line' : ''}"></i><span>${esc(l.t)}</span></li>`).join('') +
       `<li><time>2026.10</time><i class="sq line"></i><span>open — 시작</span></li>`;
-    return `${exLine()}<h1>branch 01 ▸ 핸드머니</h1><p class="sub">계획·기록·검토 자산관리 앱 · ${statusChip(s)}</p>
+    return `${exLine()}<h1>branch 01 ▸ 핸드머니<button type="button" class="help" id="help" aria-label="branch 01 기준 보기" title="이 가지의 기준">?</button></h1><p class="sub">계획·기록·검토 자산관리 앱 · ${statusChip(s)}</p>
     <div class="row" style="margin-top:var(--sp4)">
       <button type="button" class="btn${can.ship ? ' pri' : ''}" data-act="ship" ${can.ship ? '' : 'disabled'}>ship</button>
       <button type="button" class="btn${can.merge && nums && met() === CRIT0.length ? ' pri' : ''}" data-act="merge" ${can.merge ? '' : 'disabled'}>merge</button>
@@ -1102,7 +1189,7 @@ function startAdmin() {
       ${nums ? `<section class="panel"><div class="panel-h"><h2>유입</h2><span class="note">신규 사용자의 첫 경로</span></div>${bars(B_SRC, true, '%')}</section>` : ''}
       <section class="panel"><div class="panel-h"><h2>상태 기록</h2><span class="note">번호와 기록은 지우지 않습니다</span></div><ol class="log">${logRows}</ol></section>
       <section class="panel"><div class="panel-h"><h2>등록 정보</h2><span class="note">공개 페이지 카드가 됩니다</span></div>
-        <dl class="kv"><dt>한 줄</dt><dd>계획·기록·검토 자산관리 앱</dd><dt>핵심 행동</dt><dd>기록 1건 작성</dd><dt>공개 이름</dt><dd>${s === 'open' ? '출시할 때 공개 · 지금 카드: 출시 준비 중' : '핸드머니'}</dd><dt>공개 카드</dt><dd>${ST_KO[s]}${s === 'shipped' || s === 'merged' ? ' · 그린 스퀘어' : ' · 회색 스퀘어'}</dd></dl></section>
+        <dl class="kv"><dt>한 줄</dt><dd>계획·기록·검토 자산관리 앱</dd><dt>핵심 행동</dt><dd>${esc(CORE.action)}</dd><dt>공개 이름</dt><dd>${s === 'open' ? '출시할 때 공개 · 지금 카드: 출시 준비 중' : '핸드머니'}</dd><dt>공개 카드</dt><dd>${ST_KO[s]}${s === 'shipped' || s === 'merged' ? ' · 그린 스퀘어' : ' · 회색 스퀘어'}</dd></dl></section>
       </div>
     </div>`;
   }
@@ -1130,7 +1217,7 @@ function startAdmin() {
     const re = DAYS.filter(d => d.refetch);
     return `<div class="cal-w"><div class="cal-d" aria-hidden="true"><span>월</span><span></span><span>수</span><span></span><span>금</span><span></span><span></span></div><div class="cal">${cells}</div></div>
       <p class="def">칸 하나가 하루. 진할수록 DAU가 많은 날. 테두리는 다시 받은 날. 누르면 그날 기록으로.</p>
-      <dl class="kv"><dt>쌓인 날</dt><dd class="tnum">${N_DAYS}일 · 빠진 날 0</dd><dt>마지막 확정</dt><dd class="tnum">${EX_TODAY} 하루치 · 다음 날 06:00</dd><dt>다시 받은 날</dt><dd class="tnum">${re.length ? re.map(d => d.d.slice(5)).join(', ') + ' · 수치 바뀜 없음' : '없음'}</dd><dt>빼는 것</dt><dd>만든 사람 기기 2 · 테스트 계정 3</dd><dt>정의 바뀐 날</dt><dd>없음</dd></dl>`;
+      <dl class="kv"><dt>쌓인 날</dt><dd class="tnum">${N_DAYS}일 · 빠진 날 0</dd><dt>마지막 확정</dt><dd class="tnum">${EX_TODAY} 하루치 · 다음 날 06:00</dd><dt>다시 받은 날</dt><dd class="tnum">${re.length ? re.map(d => d.d.slice(5)).join(', ') + ' · 수치 바뀜 없음' : '없음'}</dd><dt>빼는 것</dt><dd>만든 사람 기기 2 · 테스트 계정 3</dd><dt>정의 바뀐 날</dt><dd>${CHANGES.length ? CHANGES.map(r => esc(r[0])).join(', ') : '없음'}</dd></dl>`;
   }
   function drawCharts() {
     const box = $('chart');
@@ -1203,6 +1290,9 @@ function startAdmin() {
   /* ---------- events ---------- */
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'help') { openSheet(); return; }
+    if (b.id === 'sheet-x') { closeSheet(); return; }
+    if (b.dataset.doc) { sheetDoc = b.dataset.doc; sheetBody(); return; }
     if (b.id === 'reset') { const ph = S.phase; S = fresh(); S.phase = ph; save(); view(); toast('예시를 처음 상태로 돌렸습니다'); return; }
     if (b.dataset.phase) { S.phase = b.dataset.phase; save(); view(); return; }
     if (b.dataset.period) { S.period = b.dataset.period === 'all' ? 'all' : +b.dataset.period; save(); view(); return; }
