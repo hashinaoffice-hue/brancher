@@ -974,7 +974,7 @@ function startAdmin() {
   const secRules = docSec('이 가지의 기준');
   if (secRules) mdTables(secRules.body.join('\n')).forEach(t => {
     const ix = n => t.head.indexOf(n);
-    if (ix('항목') === 0) { const r = t.rows.find(r => r[0] === '핵심 행동'); if (r) CORE.action = r[1].replace(/\*[^*]+\*/g, '').trim(); }
+    if (ix('항목') === 0) { const r = t.rows.find(r => r[0] === '핵심 행동'); if (r) CORE.action = r[1].replace(/\*\*/g, '').replace(/\*[^*]+\*/g, '').replace(/`/g, '').replace(/\s*\(.*\)\s*$/, '').trim(); }
     if (ix('지표') >= 0 && ix('목표') >= 0) t.rows.forEach(r => {
       const c = CRIT0.find(c => c.name === r[ix('지표')]); if (!c) return;
       if (ix('뜻') >= 0) c.def = r[ix('뜻')];
