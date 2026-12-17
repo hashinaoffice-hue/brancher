@@ -57,7 +57,7 @@
 
 | 번호 | 이름 | 상태 | 남은 것 |
 |---|---|---|---|
-| `branch 01` | 핸드머니 | `open` · 출시 준비 중 | **merge 기준을 출시 전에 정하기** — 제안이 [`branches/branch-01-핸드머니.md`](branches/branch-01-핸드머니.md)에 있음. 확정 + '가입' 기준 확인 |
+| `branch 01` | 핸드머니 | `open` · 출시 준비 중 | **merge 기준을 출시 전에 정하기** — 제안이 [`branches/branch-01-핸드머니.md`](branches/branch-01-핸드머니.md)에 있음. 가입 = 계정을 만든 날(확정). 남은 것: merge 기준 확정 |
 
 ## 결정 대기
 
